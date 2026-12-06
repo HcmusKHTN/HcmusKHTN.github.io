@@ -1,5 +1,13 @@
 globalThis.phamNhanCapNhat = [
   {
+    "id": "pham-nhan-ten-game-20261206123706",
+    "ngay": "2026-12-06",
+    "tieu": "Đồng bộ tên game",
+    "noiDung": [
+      "Thống nhất tên Phàm Nhân Tu Tiên trong giao diện và bản cài web. Không đổi dữ liệu lưu."
+    ]
+  },
+  {
     "id": "pham-nhan-20261206121452860258",
     "ngay": "2026-12-06",
     "tieu": "Tam Giới và Họa Đồ Giám",
