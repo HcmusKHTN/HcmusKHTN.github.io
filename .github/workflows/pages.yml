@@ -41,6 +41,7 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 https://github.com/HcmusKHTN/HcmusKHTN.github.io/releases/download/canh-tien-cap-v1/Canh_Tien_Cap_v1.zip --output "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip"
             (cd "$RUNNER_TEMP" && sha256sum -c "$GITHUB_WORKSPACE/cinematics-assets.sha256")
             unzip -tq "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip"
+            mkdir -p public/choi/media/canh-tien-cap/v1
             unzip -qo "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip" -d public/choi/media/canh-tien-cap/v1
             sha256sum -c phi-thang-story.sha256
             cp h-10-do-kiep-phi-thang-ngang.mp4 h-10-do-kiep-phi-thang-doc.mp4 public/choi/media/canh-tien-cap/v1/
