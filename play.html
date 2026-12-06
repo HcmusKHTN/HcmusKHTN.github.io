@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02598"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02599"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02598"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02599"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -97,6 +97,29 @@
       dialog .vkt-heaven-note{
         background:linear-gradient(165deg,#f7fbf7,#e6f0e7) !important;
         color:var(--pn-ink)!important;border-color:var(--pn-line)!important;border-radius:15px;
+      }
+    </style>
+    <style id="pham-nhan-encounter-center">
+      /* Keep location, cave, and minigame panels at their native anchors. */
+      #hud > .hud-giua-khung:has(> .hud-encounter:not(.hud-noi,.qm-open)){
+        inset:50% auto auto 50%;
+        transform:translate(-50%,-50%);
+        width:min(560px,calc(100% - 24px));max-width:none;
+        max-height:calc(100% - 32px);margin:0;
+        z-index:5;
+      }
+      #hud > .hud-giua-khung > .hud-encounter:not(.hud-noi,.qm-open){
+        overflow-y:auto;overscroll-behavior-y:contain;
+        scrollbar-width:thin;
+      }
+      #hud > .hud-giua-khung > .hud-encounter:not(.hud-noi,.qm-open) > ol{
+        flex-shrink:0;
+      }
+      @media (max-width:640px),(max-height:560px){
+        #hud > .hud-giua-khung:has(> .hud-encounter:not(.hud-noi,.qm-open)){
+          width:min(560px,calc(100% - 16px));
+          max-height:calc(100% - 24px);
+        }
       }
     </style>
     <style id="pham-nhan-starter-notice-motion">

@@ -2611,6 +2611,21 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
     return inside;
   }
   const START_MANUAL="item.dan_khi_quyet";
+  const START_BOOTS="item.truy_phong_ngoa";
+  function grantStarterBoots(ctx,putInBag){
+    const r=ctx?.run;
+    if(!r||r.ketThuc||r.nhanVat?.canhGioi!==0||!phamRelicRealm(ctx)||
+      typeof putInBag!=="function"||ctx.content?.items?.get(START_BOOTS)?.loai!=="phuong_tien")return;
+    putInBag(ctx,START_BOOTS,1,"mod");
+  }
+  function installQuarterTravelTime(mod){
+    // Patch the shared calculation: map ETA, eligibility and time spent use it.
+    // Keep distance, travel range, fog and scripted encounter durations intact.
+    try{mod.patch("core/world/travel","travelYears",orig=>function(...args){
+      const years=orig.apply(this,args);
+      return Number.isFinite(years)?years*.25:years;
+    });}catch(err){mod.log("Chưa áp dụng được thời gian đi đường ×0,25: "+err.message);}
+  }
   const QUYNH_ORIGIN=MOD+"_thai_giam";
   const QUYNH_TIERS=[
     ["Phàm phẩm",.10,.3],["Hoàng phẩm",.20,1],["Huyền phẩm",.30,1.5],
@@ -2756,16 +2771,15 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       patch[id]={...(opt.name?{ten:opt.name}:{}),mo_ta:(opt.soldier?"Từng trấn thủ biên ải, quen dùng kiếm và giáp.":base.mo_ta)+" Khởi đầu: "+note+".",khoi_dau:originStartingEffects(base,opt,BOOST,id=>mod.original(id))};
     }
     mod.addCondition(GATE_KEY,(_arg,ctx)=>!early(ctx.run,ctx.world)||knows(ctx.run),{describe:()=>START_TIPS});
-    const RETREAT=["ev.be_quan","ev.song_tu","ev.son_mon_dong_kin","ev.dong_phu","ev.tinh_that_phu_nguoi_nha","ev.tinh_that_thue"];
+    const RETREAT=["ev.song_tu","ev.son_mon_dong_kin","ev.tinh_that_phu_nguoi_nha","ev.tinh_that_thue"];
     function hasMeditation(steps){return steps?.some?.(e=>e&&typeof e==="object"&&Object.hasOwn(e,"be_quan"));}
     for(const id of RETREAT){
       const base=mod.original(id);if(!base)continue;
-      const gate=base.requires??{};
       const choices=(base.choices??[]).map(c=>hasMeditation(c.effects)||hasMeditation(c.success)||hasMeditation(c.partial)||hasMeditation(c.failure)?
         {...c,requires:{...c.requires,[GATE_KEY]:true}}:c);
       // Never lock opening an entire home/sect menu: gate only its sitting option.
       if(id==="ev.son_mon_dong_kin")choices.unshift({...freeChoice,hien_khi:{...admission,[HERE]:true}});
-      patch[id]={...(id==="ev.be_quan"?{requires:{[GATE_KEY]:true,...gate}}:{}),choices};
+      patch[id]={choices};
     }
     const observeMountain="ev.ngoa_son_ngo_dao";
     const mountain=mod.original(observeMountain);
@@ -2906,7 +2920,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       const {note}=heavenPaper(el,protectedNow?"Bảo hộ tân thủ":"Dẫn Khí Quyết","vkt-manual-paper");
       const add=(tag,txt,parent=note)=>{const q=document.createElement(tag);q.textContent=txt;parent.append(q);return q;};
       if(protectedNow){
-        const p=add("p","Trong 10 năm đầu kiếp này, Thiên Đạo hộ ngươi. Không gặp yêu thú hay sự kiện giao tranh.");p.style.margin="0 0 16px";
+        const p=add("p","Thiên Đạo hộ ngươi cho đến khi đủ 10 năm hoặc chính thức gia nhập tông môn, tùy mốc nào đến trước. Trong thời gian này không gặp yêu thú hay sự kiện giao tranh.");p.style.margin="0 0 16px";
       }
       if(missingManual){
         const text=add("p",START_TIPS);text.style.cssText="font-weight:700;margin:0 0 10px;";
@@ -2923,6 +2937,20 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
     }
     return ()=>{
       installGuide();
+      const contentMap=tt.game?.env?.content?.encounters;
+      if(contentMap instanceof Map){
+        const entries={"ev.be_quan":{"id":"ev.be_quan","kind":"tu_luyen","ten":"Bế quan","weight":0,"requires":{"be_quan_duoc":true},"text":"Tìm một chỗ yên tĩnh gần {dia_danh}, khoanh chân nhập định.\n","choices":[{"text":"Nhập định","effects":[{"be_quan":true}]},{"text":"Trảm tâm ma","hien_khi":{"all":[{"canh_gioi":[4,5]},{"duong_tu":"chinh"}]},"requires":{"tram_tam_ma":true},"effects":[{"tram_tam_ma":true}]},{"text":"Khổ tu sám hối ba năm","hien_khi":{"duong_tu":"chinh"},"requires":{"kho_tu_sam_hoi":true},"effects":[{"kho_tu_sam_hoi":true}]},{"text":"Thôi","effects":[]}]},"ev.dong_phu":{"id":"ev.dong_phu","kind":"tu_luyen","tien_ich":true,"nhom":"khac","dia_diem":true,"ten":"Động phủ","tags":{"noi":["dong_phu","tong_mon"]},"weight":5,"requires":{"co_dong_phu_tai_day":true},"text":"Cửa đá {dia_danh} mở ra theo pháp quyết của ngươi. Bên trong thạch thất, bồ đoàn, mấy luống linh điền sau vách.\n","choices":[{"text":"Bế quan","effects":[{"be_quan":true}]},{"text":"Đột phá","requires":{"be_quan_duoc":true,"any":[{"co_the_dot_pha":true},{"co_the_trung_ket":true}]},"effects":[{"dot_pha":true}]},{"text":"Kho đồ","effects":[{"mo_kho":true}]},{"text":"Linh điền","effects":[{"linh_dien":true}]},{"text":"Trận nhãn","effects":[{"tran_nhan":true}]},{"text":"Truyền tống trận","requires":{"co_truyen_tong":true},"effects":[{"mo_truyen_tong":true}]},{"text":"Khai sơn tại đây","requires":{"lap_tong_duoc":"cave"},"xac_nhan":{"tieu_de":"Khai sơn lập phái","noi_dung":"Nâng động phủ này thành sơn môn: tốn linh thạch và vài năm dựng, ngươi thành Chưởng môn. Kho, linh điền, trận nhãn của động phủ giữ nguyên.","dong_y":"Khai sơn"},"effects":[{"lap_the_luc_ta":"cave"},{"log":"Ngươi mở rộng thạch thất, sai người xây cổng đá chắn trước cửa động. Cổng dựng xong, cửa động thành hậu điện của một sơn môn. Bồ đoàn cũ vẫn nằm chỗ cũ, chỉ là ngoài vách giờ có tiếng đệ tử luyện kiếm.","if":{"dung_dau":"tong"}}]},{"text":"Bỏ động phủ này (kho, linh điền, trận nhãn mất theo)","requires":{"not":{"co_dong_phu_tai_day":"son_mon"}},"xac_nhan":{"tieu_de":"Bỏ động phủ","noi_dung":"Đồ trong kho, cây trong linh điền, trận bàn và quỹ trận nhãn mất theo, không lấy lại được.","dong_y":"Bỏ"},"effects":[{"bo_dong_phu":true}]},{"text":"Lui ra","effects":[]}]}};
+        for(const id of ["ev.be_quan","ev.dong_phu"]){
+          const live=contentMap.get(id),base=live??mod.original(id)??entries[id];
+          if(!base)continue;
+          if(!live)mod.log("Khôi phục hoạt động gốc "+id+".");
+          const next={...base,
+            ...(id==="ev.be_quan"?{requires:{...base.requires,be_quan_duoc:true}}:{}),
+            choices:base.choices?.map(o=>hasMeditation(o.effects)?{...o,
+              requires:{...o.requires,[GATE_KEY]:true}}:o)??entries[id].choices};
+          contentMap.set(id,next);
+        }
+      }
       const game=tt.game,act=game?.act,native=game?.beQuan,canDo=game?.canDo,why=game?.cantDoReason;
       if(typeof act==="function")game.act=function(fn,...args){
         if(typeof fn!=="function")return act.call(this,fn,...args);
@@ -2941,7 +2969,14 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
         return id==="ev.be_quan"&&locked()?false:canDo.call(this,id,...args);
       };
       if(typeof why==="function")game.cantDoReason=function(id,...args){
-        return id==="ev.be_quan"&&locked()?START_TIPS:why.call(this,id,...args);
+        if(id!=="ev.be_quan")return why.call(this,id,...args);
+        if(locked())return START_TIPS;
+        const reason=why.call(this,id,...args);
+        if(reason)return reason;
+        const r=tt.state().run;
+        if(r?.active)return r.active.done?"Hãy đóng kết quả đang mở rồi bế quan.":"Hãy xử lý hoặc rời sự kiện đang mở trước.";
+        if(r?.tran)return "Hãy kết thúc trận đánh trước.";
+        return canDo?.call(this,id)?undefined:"Chưa thể mở Bế quan tại đây.";
       };
       if(typeof native==="function")game.beQuan=function(...args){
         if(!locked())return native.apply(this,args);
@@ -3109,16 +3144,21 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
   }
   // The odds are per eligible randomized grant, never per item unit or fixed quest reward.
   const VKT_NEWBIE_YEARS=10;
+  function vktHasJoinedSect(r){
+    return dataFor(r).newbieJoinedSect===true||
+      typeof r?.flags?.mon_phai==="string"&&!!r.flags.mon_phai&&r.flags.mon_phai!=="khong"||
+      !!r?.tongMon?.slot||!!r?.leftSect?.key;
+  }
   function vktNewbieProtected(ctx){
     const {run:r,world}=ctx??{};
-    if(!r?.nhanVat||r.ketThuc||r.tran)return false;
+    if(!r?.nhanVat||r.ketThuc||r.tran||vktHasJoinedSect(r))return false;
     const id=r.banDo??world?.id;
     if(!id||isUpperMap(id)||!Number.isFinite(r.nam)||!Number.isFinite(r.namBatDau))return false;
     const elapsed=r.nam-r.namBatDau;
     return elapsed>=-1e-7&&elapsed<VKT_NEWBIE_YEARS-1e-7;
   }
   function vktHostileEncounter(row){
-    if(!row?.id)return false;
+    if(!row?.id||row.id==="ev.nhiem_vu_tong_mon")return false;
     if(row.kind==="chien_dau")return true;
     if(Object.values(row.vars??{}).some(v=>v?.from==="enemy"&&v.loai==="yeu_thu"))return true;
     const scan=x=>{
@@ -3130,7 +3170,14 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
   }
   function installNewbieProtection(tt,mod){
     const key=MOD+"_tan_thu_10_nam";
-    mod.addCondition(key,(_v,ctx)=>!vktNewbieProtected(ctx),{describe:()=>"Chỉ xuất hiện sau 10 năm đầu của kiếp."});
+    try{mod.patch("core/progress/tong_mon","vaoTongMon",orig=>function(ctx,slot,...args){
+      const result=orig.call(this,ctx,slot,...args),r=ctx?.run;
+      if(r&&!ctx.readOnly&&typeof slot==="string"&&r.flags?.mon_phai===slot){
+        r.modData={...r.modData,[MOD]:{...dataFor(r),newbieJoinedSect:true}};
+      }
+      return result;
+    });}catch(err){mod.log("Theo dõi gia nhập tông môn: "+err.message);}
+    mod.addCondition(key,(_v,ctx)=>!vktNewbieProtected(ctx),{describe:()=>"Chỉ xuất hiện khi đã gia nhập tông môn hoặc đủ 10 năm."});
     // A native direct start resolves vars even if it skips requires. A synthetic
     // selector with no result stops that start before it replaces the live event.
     const engine=tt.core["encounter/encounter"]??coreWith(tt,"registerVarSource");
@@ -3278,6 +3325,11 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       });
     };
   }
+  const VKT_SCARCE_GEAR=new Set(["cong_phap","phap_khi"]);
+  const VKT_DROP_SCARCITY=Object.freeze({gear:.02,goods:.12});
+  function vktLootBucket(row){
+    return VKT_SCARCE_GEAR.has(row?.loai)?"gear":"goods";
+  }
   function installRealmLoot(tt,mod){
     const indexed=new WeakMap();
     const protectedDrop=row=>[HEAVEN_GIFT,HH_MONEY,HH_SHARD,START_MANUAL].includes(row?.id)||
@@ -3286,6 +3338,37 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       row?.theo_kiep||row?.bat_diet||row?.tag?.some(k=>VKT_DROP_SPECIAL.has(k));
     const ordinary=row=>row&&VKT_DROP_TYPES.has(row.loai)&&!vktIsLongevityPill(row)&&!protectedDrop(row)&&
       Number.isInteger(row.pham_cap)&&row.pham_cap>=1&&row.gia>0;
+    // One roll per loot batch and category, not per enemy or drop candidate.
+    const batches=new WeakMap(),selected=new WeakSet(),rareCtx=new WeakSet();
+    const scarce=row=>row&&VKT_DROP_TYPES.has(row.loai)&&!protectedDrop(row)&&!vktIsLongevityPill(row);
+    function allowance(ctx,row,tally=ctx?.lootTally,commit=false){
+      if(!scarce(row)||!ctx?.run||ctx.readOnly||ctx.enc?.hang)return true;
+      const key=tally&&typeof tally==="object"?tally:ctx;
+      let batch=batches.get(key);
+      if(!batch){batch={};batches.set(key,batch);}
+      const kind=vktLootBucket(row);
+      if(!batch[kind]){
+        const rng=ctx.rngFor?.(MOD+":drop-scarcity:"+kind);
+        batch[kind]={ok:typeof rng?.next!=="function"||rng.next()<VKT_DROP_SCARCITY[kind],used:false};
+      }
+      const result=batch[kind];
+      if(!result.ok||result.used)return false;
+      if(commit)result.used=true;
+      return true;
+    }
+    function admitDraw(ctx,entry,tally){
+      if(!entry||!ctx?.run||ctx.readOnly||ctx.enc?.hang)return entry;
+      const row=vktLongevityRow(ctx,entry.id);
+      if(!scarce(row))return entry;
+      if(!allowance(ctx,row,tally,true))return undefined;
+      const out={...entry,so:1};selected.add(out);return out;
+    }
+    for(const [name,ix] of [["drawLoot",4],["drawJackpot",4]]){
+      try{mod.patch("core/combat/loot",name,orig=>function(ctx,...args){
+        const result=orig.call(this,ctx,...args),tally=args[ix];
+        return Array.isArray(result)?result.map(e=>admitDraw(ctx,e,tally)).filter(Boolean):admitDraw(ctx,result,tally);
+      });}catch(err){mod.log("Giảm chiến lợi phẩm: "+name+" · "+err.message);}
+    }
     function catalogue(items){
       const old=indexed.get(items);
       if(old?.size===items.size)return old.groups;
@@ -3315,7 +3398,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       if(!band)return row.pham_cap>7?null:id;
       let list=band.types.get(row.loai);
       if(!list?.length&&VKT_DROP_MATS.has(row.loai))list=band.all.filter(x=>VKT_DROP_MATS.has(x.loai));
-      if(!list?.length)list=Number(qty)>1?band.all.filter(x=>VKT_DROP_STACKABLE.has(x.loai)):band.all;
+      if(!list?.length)list=band.all.filter(x=>vktLootBucket(x)===vktLootBucket(row)&&(Number(qty)<=1||VKT_DROP_STACKABLE.has(x.loai)));
       if(!list.length)return row.pham_cap>7?null:id;
       const same=list.filter(x=>x.he?.some?.(k=>row.he?.includes?.(k))),picks=same.length?same:list;
       return picks[Math.min(picks.length-1,Math.floor(rng.next()*picks.length))]?.id??id;
@@ -3328,20 +3411,24 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       if(typeof native!=="function"||typeof arg!=="function")return;
       const rare=reg.get("roi_quy");
       if(typeof rare==="function")reg.set("roi_quy",function(value,ctx,effect,...rest){
-        // The native rare preface may mention the pre-roll item by name.
-        // Keep the normal receipt (or full-bag notice), which names what actually arrives.
-        if(ctx&&!ctx.enc?.hang&&(ctx.lootTally||ctx.enemyDrop)&&effect?.loi&&
-            ordinary(ctx.content?.items?.get(arg(ctx,value)?.id))){
-          const {loi:_oldName,...withoutPreface}=effect;
-          return rare.call(this,value,ctx,withoutPreface,...rest);
-        }
-        return rare.call(this,value,ctx,effect,...rest);
+        if(!ctx?.run||ctx.readOnly||ctx.enc?.hang)return rare.call(this,value,ctx,effect,...rest);
+        const row=vktLongevityRow(ctx,arg(ctx,value)?.id);
+        if(!scarce(row))return rare.call(this,value,ctx,effect,...rest);
+        if(!allowance(ctx,row))return; // no false drop message or one-time flag
+        const {loi:_oldName,...withoutPreface}=effect??{};
+        rareCtx.add(ctx);
+        try{return rare.call(this,value,ctx,withoutPreface,...rest);}
+        finally{rareCtx.delete(ctx);}
       });
       reg.set("add_item",function(value,ctx,...rest){
-        if(!ctx||ctx.enc?.hang||!ctx.lootTally&&!ctx.enemyDrop)return native.call(this,value,ctx,...rest);
-        const {id,so}=arg(ctx,value),next=choose(ctx,id,so);
+        if(!ctx?.run||ctx.readOnly||ctx.enc?.hang||!ctx.enemyDrop&&!rareCtx.has(ctx)&&!selected.has(value))
+          return native.call(this,value,ctx,...rest); // quest rewards and recovered gear
+        const {id,so}=arg(ctx,value),row=vktLongevityRow(ctx,id);
+        if(!scarce(row))return native.call(this,value,ctx,...rest);
+        if(!selected.has(value)&&!allowance(ctx,row,undefined,true))return;
+        const next=choose(ctx,id,1);
         if(next===null)return;
-        return native.call(this,next===id?value:{id:next,so},ctx,...rest);
+        return native.call(this,{id:next,so:1},ctx,...rest);
       });
     };
   }
@@ -4331,6 +4418,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
           else {const bag=(r.nhanVat.tuiDo??={});bag[HEAVEN_GIFT]=(bag[HEAVEN_GIFT]??0)+1;}
         }
       }
+      grantStarterBoots(ctx,putInBag);
       const receipt=["first","death","renounce"].includes(opts?.receipt)?{life:ascIdentity(r),source:opts.receipt}:null;
       h.setData({...h.data(),worldEdition:1,geoPham:1,lifeReceiptV1:receipt,...(final?{blessedByHeaven:true,heavenOrigin:r.xuatPhat,renounces:count(m.renounceStreakV10),heavenGiftGrantedV10:true}:{})});
       return "khong_tick";
@@ -6656,6 +6744,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     });
     patch("core/combat/combat","finishCombat",orig=>function(ctx,req,outcome,...args){
       const r=ctx?.run,n=r?.nhanVat;
+      if(vktGuaranteedSmallBattle(ctx,req))return orig.call(this,ctx,req,outcome,...args);
       if(!n||ctx.readOnly||!req?.enemyId||!outcome||req.coLuat||req.tower||r.tran?.pvp||r.tran?.devTest||
         Number(n.thuongThe)>0||outcome.boChay||outcome.enemyFled)return orig.call(this,ctx,req,outcome,...args);
       const opponent=id=>npc?.timDich?.(ctx,id)??ctx.content?.enemies?.get(id);
@@ -6701,144 +6790,134 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
   const VKT_STORY_PREFIX="vkt_hoan_canh_";
   const VKT_STORY_SKIP=new Set(["ev.cong_pha_hoang_thanh","ev.cong_pha_phu_de","ev."+MOD+"_dan_khi_mien_phi"]);
   const VKT_STORY_EXIT=/^(?:bỏ chạy|rời (?:đi|khỏi|chỗ này|nơi này)|từ chối|không nhận|không tham gia|không can dự|để sau|đi tiếp|bỏ qua|lui về|quay về|rút lui|bỏ đi|chạy trốn)(?:$|[\s,.!])/iu;
-  function isStoryExit(c){
-    const s=String(c?.text??"").trim();
-    if(!VKT_STORY_EXIT.test(s))return false;
-    return !/[,;]\s*(?:rồi |sau đó )?(?:đi tìm|đi báo|báo tin|gọi|tìm|quay lại|cứu|đánh|bày|mang người)/iu.test(s);
-  }
-  const VKT_INTENT=[
-    [/cứu|giải vây|hộ tống|băng bó|cầm máu/u,
-      "Định cách đưa người ra", "Ra tay cứu ngay", "Chậm một nhịp có thể lỡ tay; vội một nhịp cũng có thể khiến người cần cứu gặp nguy hơn."],
-    [/giữ cổng|giữ thành|cố thủ|trấn giữ|chắn|cản bước/u,
-      "Tìm chỗ dễ giữ nhất", "Giữ ngay vị trí này", "Giữ được chỗ đứng mới cản được đối phương; dồn sức sớm quá thì khó cầm cự."],
-    [/đánh|giết|hạ gục|xông|chém|nghênh địch|quyết đấu|tấn công|ra tay|ứng chiến/u,
-      "Thăm thế đối phương", "Ra tay ngay", "Ngươi có thể đánh trước hoặc chậm một nhịp để nhìn rõ sơ hở."],
-    [/dò|lần dấu|theo dõi|điều tra|xem xét|tìm|khám phá|đọc|đối chiếu|quan sát|nhìn/u,
-      "Xem kỹ rồi mới quyết", "Xem ngay", "Nhìn lướt thì nhanh, nhưng chưa chắc phân biệt được dấu thật với thứ chỉ tình cờ ở đó."],
-    [/hỏi|nói chuyện|thương lượng|khuyên|đối chất|cầu xin|thuyết phục/u,
-      "Cân nhắc lời mở đầu", "Nói thẳng ý định", "Nói vòng có thể khiến đối phương mất kiên nhẫn; nói thẳng lại khó rút lời."],
-    [/mua|bán|đổi vật|trả giá|giao dịch/u,
-      "Xem kỹ trước khi chốt", "Chốt theo giá hiện tại", "Chưa chốt thì ngươi vẫn có thể giữ lại linh thạch."],
-    [/bày trận|phá trận|giải trận|cấm chế|phù|kết ấn/u,
-      "Dò đường linh lực trước", "Vận linh lực ngay", "Nếu linh lực đi lệch nhịp, ngươi sẽ phải ứng biến khi đã ra tay."],
-    [/bế quan|tu luyện|tĩnh tọa|ngẫm|luyện hóa/u,
-      "Ổn định khí tức", "Bắt đầu ngay", "Tâm chưa tĩnh thì khó chú ý tới biến động của linh khí."],
-    [/mở|lấy|nhặt|chạm|thu|nhận/u,
-      "Kiểm tra trước khi động vào", "Ra tay không chờ thêm", "Còn có thể nhìn kỹ trước khi chạm vào; đã cầm lên thì chuyện sẽ khác."]
-  ];
-  const VKT_WRITTEN_TURN={
-    "ev.bc_hd_thu_me_tim_con":{
-      "tra_con":["Thú mẹ chìa mõm về phía cổ tay ngươi. Con non ngừng giãy. Chỉ cần một động tác làm nó giật mình, thú mẹ sẽ lại lao tới.","Đặt con non xuống, lùi từng bước"],
-      "doi_dau":["Thú mẹ hạ thấp mình trước khi vồ. Con non vẫn ở sát người ngươi; muốn đánh, ngươi phải chịu để nó ở giữa hai bên.","Đứng vững, đón cú vồ"],
-    },
-    "ev.hd_rung_ken_nguoi":{
-      "nguoi_song":["Tơ căng tới mức rung theo từng hơi thở của người trong kén. Nếu cắt ngang một nhát, cả lưới sẽ động.","Lựa sợi tơ sát mép kén để cắt"],
-      "ken_kho":["Túi chưa rơi, nhưng sợi tơ nối với nó đã căng. Ngươi nhìn xem nút buộc nằm phía nào.","Lách tay qua nút tơ"],
-    },
-    "ev.hd_ho_bia_tren_mai_rua":{
-      "rua_bia":["Rêu kéo đầy những nét mòn. Ngươi nhận ra dấu hai mụn sừng nằm ngay dưới dòng tên đất, không phải vết nứt tình cờ.","Gạt rêu, khắc theo nét cũ"],
-    },
-    "ev.hd_ho_ly_ngu_do_kiep":{
-      "loi_kiep":["Cá quẫy đuôi một lần rồi nằm im. Trên mặt hồ, những tia sét nhỏ đã bắt đầu chụm về cùng một điểm.","Canh đúng nhịp rồi đón đạo sét cuối"],
-    },
-  };
-  function storyIntent(c){
-    const text=normalize(c.text),n=VKT_INTENT.find(x=>x[0].test(text));
-    return n?.slice(1)??["Xem kỹ trước khi quyết","Tiến hành ngay","Ngươi vẫn còn một nhịp để đổi ý trước khi làm việc này."];
-  }
-  function storyType(row){
-    const id=row.id??"";
-    if(/trieu|chien_su|canh_cong|hoang_thanh|bao_ve|_ct_/u.test(id))return "siege";
-    if(/treo_thuong|nhiem_vu|tong_vu|quan_ly|_tv_/u.test(id))return "mission";
-    if(/bi_canh|di_tich|co_mo|tang_bao|co_quan|truyen_thua|_bcam_/u.test(id))return "ruin";
-    if(/mua|ban_hang|thuong_hoi|giao_dich/u.test(id))return "trade";
-    if(row.kind==="chien_dau"||/hoang_da|yeu_thu|ma_than|may_rung|_hd_/u.test(id))return "wild";
-    return "people";
-  }
-  const vktGo=key=>({goto_scene:key}), vktLog=log=>({log});
-  function unconditionalStoryGo(choice){
-    const list=choice?.effects??[];
-    const go=list.find(e=>typeof e?.goto_scene==="string"&&e.goto_scene!=="start"&&!e.if&&!e.unless);
-    return go?.goto_scene;
-  }
-  function inspectStoryDepths(row){
-    const scene=row.scenes??{},depth=new Map([["",0]]),open=[""];
-    for(let j=0;j<open.length;j++){
-      const key=open[j],d=depth.get(key);
-      if(d>=2)continue;
-      for(const c of (key?scene[key]?.choices:row.choices)??[]){
-        const target=unconditionalStoryGo(c);
-        if(target&&scene[target]&&!depth.has(target)){depth.set(target,d+1);open.push(target);}
-      }
-      // Follow conditional destinations too, so quick success/failure paths
-      // cannot lend a deeper branch the wrong starting depth.
-      for(const c of (key?scene[key]?.choices:row.choices)??[])for(const field of ["effects","success","partial","failure"])
-        for(const e of c?.[field]??[]){
-          const target=e?.goto_scene;
-          if(target&&target!=="start"&&scene[target]&&!depth.has(target)){depth.set(target,d+1);open.push(target);}
-        }
-    }
-    return depth;
-  }
-  function expandStoryEncounter(row){
-    if(!row||!["su_kien","chien_dau"].includes(row.kind)||!row.choices?.length||VKT_STORY_SKIP.has(row.id))return null;
-    if(Object.keys(row.scenes??{}).some(k=>k.startsWith(VKT_STORY_PREFIX)))return null;
-    const storyUtility=/^ev[.](?:tk_nhan_canh_mo|cong_pha_|dao_boi_di_tich|hang_|van_thi_quat|san_yeu(?:_thu)?$|diet_sao_huyet|phe_tich_hoang_vu|giu_|xuat_chinh|ho_quoc_|hoang_thanh_vua|thach_dau|vuong_dinh_linh_viec|vt_|canh_|trieu_)/u.test(row.id);
-    if(row.cua_hang||row.thu_mua||row.tien_ich&&!row.thuoc&&!row.nhiem_vu&&!storyUtility)return null;
-    if(row.choices.some(c=>!c||typeof c!=="object"||typeof c.text!=="string"))return null;
-    const scenes={...row.scenes},depths=inspectStoryDepths(row);
-    let changed=false,serial=0;
-    const reject="Ngươi không làm tiếp. Chuyện dừng lại ở đây.";
-    function convert(choices,at,key){
-      return choices.map((c,i)=>{
-        // Joining as a menial and receiving the free manual is a single
-        // transactional choice, even inside the generic outer-sect menu.
-        if(c.effects?.some(e=>Object.hasOwn(e,MOD+"_phat_dan_khi"))||/^xin làm tạp dịch(?:\s|$)/iu.test(c.text))return c;
-        if(isStoryExit(c)){
-          if(unconditionalStoryGo(c)||c.effects?.some(e=>e&&Object.keys(e).some(k=>!["time","if","unless"].includes(k))))return c;
-          changed=true;
-          return {...c,effects:[...(c.effects??[]),vktLog(reject)]};
-        }
-        if(at>=2)return c;
-        const to=unconditionalStoryGo(c);
-        if(to&&scenes[to])return c;
-        const label=c.text.trim().replace(/[.!?]+$/u,"");
-        const [prepare,bold,detail]=storyIntent(c);
-        const bespoke=i===0&&VKT_WRITTEN_TURN[row.id]?.[key];
-        const entry="Ngươi định "+label.charAt(0).toLocaleLowerCase("vi")+label.slice(1)+". "+detail;
-        const ready=bespoke?.[0]??detail;
-        const token=VKT_STORY_PREFIX+serial++,final=token+"_cuoi";
-        const endLabel=c.text;
-        const dc=c.check?.do_kho;
-        const staged=typeof dc==="string"&& /^[+-]?\d+$/.test(dc)?
-          {...c.check,do_kho:(Number(dc)-1>=0?"+":"")+(Number(dc)-1)}:null;
-        const careful=staged?{...c,check:staged,text:at===0?endLabel:(bespoke?.[1]??endLabel)}:null;
-        const direct={...c,text:endLabel};
-        // Requirements travel with the original choices. In particular the
-        // generated preparation choice never grants loot or fires combat.
-        const exit={text:"Rời đi",effects:[vktLog(reject)]};
-        const done={text:ready,choices:[careful??{...direct,text:bespoke?.[1]??endLabel},exit]};
-        scenes[final]=done;
-        if(at===0){
-          const rushed=final+"_gap";
-          scenes[rushed]={text:"Ngươi không dừng lại chuẩn bị. Nếu vẫn quyết làm, ngươi sẽ phải ứng biến tại chỗ.",choices:[direct,exit]};
-          scenes[token]={text:entry,choices:[
-            {text:prepare,effects:[{time:.04},vktGo(final)]},
-            {text:bold,effects:[vktGo(rushed)]},
-            exit
-          ]};
-        }else if(careful&&careful.text!==direct.text)done.choices.splice(1,0,direct);
-        changed=true;
-        const {effects,check,success,partial,failure,cap_viec,xac_nhan,...entryChoice}=c;
-        return {...entryChoice,effects:[vktGo(at===0?token:final)]};
-      });
-    }
-    let choices=row.choices;
+  const VKT_STORY_NATIVE=new Map();
+  const vktGo=goto_scene=>({goto_scene}),vktLog=log=>({log});
+  const vktStoryChoice=(text,...effects)=>({text,effects});
+  function legacyStoryTurn(row,requested){
+    if(!row?.choices?.length||!["su_kien","chien_dau"].includes(row.kind)||VKT_STORY_SKIP.has(row.id))return null;
+    const utility=/^ev[.](?:tk_nhan_canh_mo|cong_pha_|dao_boi_di_tich|hang_|van_thi_quat|san_yeu(?:_thu)?$|diet_sao_huyet|phe_tich_hoang_vu|giu_|xuat_chinh|ho_quoc_|hoang_thanh_vua|thach_dau|vuong_dinh_linh_viec|vt_|canh_|trieu_)/u.test(row.id);
+    if(row.cua_hang||row.thu_mua||row.tien_ich&&!row.thuoc&&!row.nhiem_vu&&!utility.test(row.id)||
+       row.choices.some(c=>typeof c?.text!=="string"))return null;
+    const scenes=row.scenes??{},depths=new Map([["",0]]);
+    const opts=key=>key?scenes[key]?.choices:row.choices;
+    const isGo=(e)=>typeof e?.goto_scene==="string"&&e.goto_scene!=="start";
     for(const [key,depth] of depths){
-      if(!key)choices=convert(row.choices,depth);
-      else if(scenes[key]?.choices?.length)scenes[key]={...scenes[key],choices:convert(scenes[key].choices,depth,key)};
+      if(depth>=2)continue;
+      for(const c of opts(key)??[]){
+        const next=c.effects?.find(e=>isGo(e)&&!e.if&&!e.unless)?.goto_scene;
+        if(next&&scenes[next]&&!depths.has(next))depths.set(next,depth+1);
+      }
+      for(const c of opts(key)??[])for(const prop of ["effects","success","partial","failure"])for(const e of c[prop]??[]){
+        const next=e?.goto_scene;
+        if(next&&next!=="start"&&scenes[next]&&!depths.has(next))depths.set(next,depth+1);
+      }
     }
-    return changed?{...row,choices,scenes}:null;
+    let serial=0;
+    for(const [key,depth] of depths){
+      if(depth>=2)continue;
+      for(const [index,c] of (opts(key)??[]).entries()){
+        if(c.effects?.some(e=>e&&Object.hasOwn(e,MOD+"_phat_dan_khi"))||/^xin làm tạp dịch(?:\s|$)/iu.test(c.text))continue;
+        if(VKT_STORY_EXIT.test(c.text.trim())&&!/[,;]\s*(?:rồi |sau đó )?(?:đi tìm|đi báo|báo tin|gọi|tìm|quay lại|cứu|đánh|bày|mang người)/iu.test(c.text))continue;
+        const next=c.effects?.find(e=>isGo(e)&&!e.if&&!e.unless)?.goto_scene;
+        if(next&&scenes[next])continue;
+        const id=VKT_STORY_PREFIX+serial++;
+        if([id,id+"_cuoi",id+"_cuoi_gap"].includes(requested))return {c,index,key};
+      }
+    }
+    return null;
+  }
+  const VKT_AUTHORED_REPAIRS={
+    "ev.qb_tin_don":row=>{
+      const [pay,wine,dismiss]=row.choices;
+      if(!dismiss?.effects?.length||!wine?.requires||!pay?.requires)return null;
+      const routes=["tin_don_mat_giay","tin_don_binh_ruou",null];
+      const finish=(choice,text,line)=>({...choice,text,effects:choice.effects.map(e=>
+        typeof e.log==="string"?{...e,log:line}:e)});
+      const buy=(line)=>finish(pay,"Trả {lt.1} linh thạch để nghe trọn chuyện",line);
+      const drink=(line)=>finish(wine,"Rót rượu, hỏi đầu mối trước",line);
+      return {routes,patch:{
+        choices:[
+          {...pay,effects:[vktGo(routes[0])]},
+          {...wine,effects:[vktGo(routes[1])]},
+          {...dismiss,effects:[vktLog("{doi_tuong} gấp mảnh giấy giấu vào tay áo. Vừa lúc ngươi bước qua cửa, người ấy đã ngồi sang bàn bên; vị khách ở đó trả tiền rồi lật đật đi ngay. Ngươi giữ được linh thạch, nhưng đầu mối đã sang tay người khác.")]}
+        ],
+        scenes:{
+          ...row.scenes,
+          [routes[0]]:{
+            text:"{doi_tuong} đặt úp một tờ giấy xuống bàn. Một góc giấy dính bùn, trên nếp gấp còn in nửa dấu son. «Ta chép lại từ lời người tận mắt thấy. Ngươi muốn biết chỗ nào và ai có mặt, ta kể cả hai.»",
+            choices:[
+              buy("{doi_tuong} nhận tiền, lật mặt giấy và kể người nào đã tận mắt thấy chuyện. Ngươi ghi lại những đầu mối trước khi mảnh giấy được thu về."),
+              drink("{doi_tuong} nâng chén thay cho nhận tiền. Đến chén thứ hai, người ấy chịu kể đầu mối đầu tiên, nhưng vẫn giấu tên người chứng kiến."),
+              vktStoryChoice("Không mua, trả mảnh giấy",vktLog("{doi_tuong} kéo mảnh giấy khỏi tay ngươi rồi sang bàn khác. Ngươi không mất linh thạch, cũng không biết người chứng kiến là ai."))
+            ]
+          },
+          [routes[1]]:{
+            text:"Chủ quán vừa đặt vò rượu xuống thì có tiếng chân dừng sau bình phong. {doi_tuong} đẩy chén không về phía ngươi, nói nhỏ: «Ta chỉ kịp kể chỗ bắt đầu. Phần còn lại ngươi phải tự dò.»",
+            choices:[
+              drink("{doi_tuong} nhấp rượu, ghé tai ngươi nói mấy câu rồi lảng sang chuyện khác. Ngươi có một đầu mối, nhưng phải tự lần phần còn lại."),
+              buy("{doi_tuong} kéo ngươi sang bàn trong góc. Sau khi đếm đủ linh thạch, người ấy kể trọn những gì người chứng kiến đã thấy."),
+              vktStoryChoice("Không gọi rượu, ra cửa sau",vktLog("Chủ quán thu vò rượu chưa mở. Một người từ sau bình phong bước ra ngồi vào chỗ ngươi vừa bỏ; ngươi rời quán tay không."))
+            ]
+          },
+          tin_don_da_bo_qua:{
+            text:"{doi_tuong} đã gấp tờ giấy và chuyển sang ngồi bàn bên. Ngươi không bỏ ra đồng nào, nhưng mối tin ấy không còn chờ ngươi nữa.",
+            choices:[vktStoryChoice("Rời quán",vktLog("Tin đồn sang tay người khác."))]
+          }
+        }
+      }};
+    },
+    "ev.dien_trang_bu_nhin":row=>{
+      const [watch,ask,burn,leave]=row.choices;
+      if(!leave||!burn?.effects?.length||!watch?.effects?.length)return null;
+      const routes=["bu_nhin_trong_dem","bu_nhin_ao_cu","bu_nhin_moi_lua",null];
+      const noBurn=burn.effects.filter(e=>!e.log);
+      return {routes,patch:{
+        choices:[
+          {...watch,effects:[...watch.effects.filter(e=>e.time!==undefined),vktGo(routes[0])]},
+          {...ask,effects:[...(ask.effects??[]),vktGo(routes[1])]},
+          {...burn,effects:[vktGo(routes[2])]},
+          {...leave,effects:[vktLog("Ngươi đi thẳng qua bờ ruộng. Sáng hôm sau, chiếc nón lại ở đầu bờ phía tây. Đêm ấy nó đã làm gì, ngươi không còn cách nào biết được.")]}
+        ],
+        scenes:{
+          ...row.scenes,
+          [routes[0]]:{
+            text:"Nửa đêm, bù nhìn tự nhấc chân khỏi luống rồi dựng lại từng bụi lúa bị gió quật. Đến cuối ruộng nó dừng trước một khóm lúa đổ sát mé mương. Một tay rơm chìa xuống; chiếc nón quay về phía ngươi như đang nhờ giúp.",
+            choices:[
+              vktStoryChoice("Lội xuống đỡ khóm lúa",{npc_relation:{npc:"{lao}",gia_tri:2}},vktLog("Ngươi đỡ rễ, nó chèn bùn vào gốc. Làm xong, bù nhìn nghiêng nón chào rồi đứng im. Sáng ra, {lao} chỉ hàng lúa còn nguyên, bảo bà nhà mình ngày trước cũng dặm đúng luống này.")),
+              vktStoryChoice("Núp lại xem nó tự xoay xở",vktLog("Nó giằng co với khóm lúa đến sáng; nước cuốn mất nửa rễ. Ngươi biết vì sao bù nhìn đổi chỗ, nhưng ở cuối ruộng vẫn trống một khoảnh.")),
+              vktStoryChoice("Rời bờ ruộng khi trời còn tối",vktLog("Ngươi lên đường trước canh tư. Sau lưng, tiếng rơm sột soạt vẫn vọng từ bờ mương; ngươi không thấy nó hoàn thành việc gì."))
+            ]
+          },
+          [routes[1]]:{
+            text:"{lao} lật gấu chiếc áo nâu trên bù nhìn. Đường chỉ xanh vẫn còn nguyên, chỉ có vạt áo tung ra vì gió. «Bà ấy khâu dấu này để tôi khỏi mặc nhầm áo. Đêm nào nó cũng đi đúng luống bà từng cấy.»",
+            choices:[
+              vktStoryChoice("Buộc lại vạt áo cho khỏi vướng lúa",{npc_relation:{npc:"{lao}",gia_tri:2}},vktLog("Ngươi dùng một sợi lạt cố định vạt áo. {lao} cảm ơn; tối ấy bù nhìn lội qua luống mà không mắc áo vào cọc.")),
+              vktStoryChoice("Để nguyên chiếc áo, chào lão",vktLog("{lao} vuốt lại gấu áo rồi tự buộc nó. Ngươi rời ruộng, hiểu vì sao lão không nỡ thay con bù nhìn."))
+            ]
+          },
+          [routes[2]]:{
+            text:"Vừa thấy lửa bén vào đầu que, {lao} quỳ xuống chắn trước bù nhìn. «Nếu sợ nó hại người, hãy đợi xem tay nó làm gì. Đừng đốt cái áo của bà ấy.»",
+            choices:[
+              vktStoryChoice("Dập lửa trước mặt lão",vktLog("Ngươi dúi que lửa xuống bùn. {lao} đứng dậy, ôm chiếc áo nâu vào lòng. Hai người tách ra, không ai nói thêm.")),
+              vktStoryChoice("Ném que lửa rồi bỏ đi",...noBurn,vktLog("{lao} giẫm tắt que lửa trước khi bén vào rơm. Áo còn nguyên. {lao} không nói với ngươi nữa; vừa sáng đã ra dựng lại hàng rào ở chỗ ngươi bước vào."))
+            ]
+          },
+          bu_nhin_da_di_qua:{
+            text:"Ngươi đã qua khỏi bờ ruộng. Khi ngoái lại, bù nhìn vẫn đứng giữa đồng; câu hỏi nó đi đâu trong đêm không còn ai trả lời.",
+            choices:[vktStoryChoice("Đi tiếp",vktLog("Ngươi bỏ qua chuyện lạ ở bờ ruộng."))]
+          }
+        }
+      }};
+    }
+  };
+  function installAuthoredStoryRepairs(mod){
+    const patch={};
+    for(const [id,author] of Object.entries(VKT_AUTHORED_REPAIRS)){
+      const row=mod.original(id),written=row&&author(row);if(!written)continue;
+      VKT_STORY_NATIVE.set(id,{row,...written});
+      patch[id]=written.patch;
+    }
+    if(Object.keys(patch).length)mod.patchContent(patch);
   }
   const VKT_STORY_IMAGES={
     siege:["quan_ai","kinh_do","thanh"],
@@ -6988,29 +7067,43 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       return orig.call(this,id,...args);
     });}catch(e){mod.log("Minh họa truyện chưa tương thích với bản game này.");}
 
-    // Use the already resolved catalog so earlier authored mod patches
-    // (terrain, conditions and linked stories) are never overwritten.
+    // Add art without manufacturing extra choices. Only retain aliases for a
+    // saved encounter already inside a removed confirmation scene.
     const seen=new WeakMap();
     function expand(){
       if(tt.phase!=="ready")return;
       const env=tt.game?.env,map=env?.content?.encounters,r=tt.state().run,w=env?.world;
       if(!map?.entries)return;
+      const active=r?.active,legacy=typeof active?.scene==="string"&&active.scene.startsWith(VKT_STORY_PREFIX);
+      const pending=legacy?active.id+"|"+active.scene:"";
       const side=r&&!r.ketThuc&&isUpperMap(w?.id)?realmZone(w,r.viTri)??cultivationSide(r.nhanVat):null;
       let cache=seen.get(map);
-      if(cache?.side===side&&cache?.size===map.size)return;
+      if(cache?.side===side&&cache?.size===map.size&&cache?.pending===pending)return;
       if(!cache){cache={sources:new Map()};seen.set(map,cache);}
-      cache.side=side;cache.size=map.size;
+      cache.side=side;cache.size=map.size;cache.pending=pending;
       for(const [id,row] of map.entries()){
         let base=cache.sources.get(id);
         if(!base){
-          const next=expandStoryEncounter(row);
           const story=["su_kien","chien_dau"].includes(row.kind)&&!row.cua_hang&&!row.thu_mua&&
-            (!row.tien_ich||!!next||row.id.includes("gac_cong"));
-          base={row:next??row,story:story||!!next};
-          if(story&&!row.tranh)base.row={...base.row,tranh:VKT_STORY_ART_TAG+sceneForStory(row)};
+            (!row.tien_ich||row.id.includes("gac_cong"));
+          base={row:story&&!row.tranh?{...row,tranh:VKT_STORY_ART_TAG+sceneForStory(row)}:row,story};
           cache.sources.set(id,base);
         }
-        const view=side&&base.story?upperStoryRow(base.row,side):base.row;
+        let body=base.row;
+        if(legacy&&id===active.id&&!body.scenes?.[active.scene]){
+          const notes=VKT_STORY_NATIVE.get(id);
+          const turn=legacyStoryTurn(notes?.row??body,active.scene);
+          const authored=turn&&!turn.key&&notes?
+            body.scenes?.[notes.routes[turn.index]??(id==="ev.qb_tin_don"?"tin_don_da_bo_qua":"bu_nhin_da_di_qua")]:null;
+          let alias=authored;
+          if(!alias&&turn){
+            const original=turn.key?body.scenes?.[turn.key]:body;
+            alias={text:original?.text??body.text,choices:[turn.c,vktStoryChoice("Rời đi")]};
+          }
+          if(!alias)alias={text:body.text,choices:[vktStoryChoice("Rời đi")]};
+          body={...body,scenes:{...body.scenes,[active.scene]:alias}};
+        }
+        const view=side&&base.story?upperStoryRow(body,side):body;
         if(view!==row)map.set(id,view);
       }
     }
@@ -8358,7 +8451,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     const engine=tt.core["encounter/encounter"]??coreWith(tt,"registerVarHook");
     const gate=MOD+"_dia_hinh_yeu_thu",weakId="ev."+MOD+"_quai_nho_binh_nguyen";
     const weak="enemy."+MOD+"_dong_thu";
-    const isWild=(ctx,slot)=>vktBeastTerrain(ctx,slot,danger)==="wild";
+    const isWild=(ctx,slot)=>vktBeastTerrain(ctx,slot,danger)==="wild"&&!vktMortalBeastRun(ctx);
     const patch={};
     for(const id of VKT_ROAMING_BEAST_ENCOUNTERS){
       if(id===WINTER_GATE||storyIds.includes(id))continue;
@@ -8371,7 +8464,8 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     mod.addCondition(gate,(mode,ctx)=>{
       const slot=ctx.noi||ctx.enc?.slot||ctx.run?.viTri;
       const land=vktBeastTerrain(ctx,slot,danger);
-      if(mode==="wild")return land==="wild";
+      if(mode==="wild")return land==="wild"&&!vktMortalBeastRun(ctx);
+      if(land==="wild"&&mode==="plain")return vktMortalBeastRun(ctx);
       if(mode==="outside")return land!=="wild";
       // No global RNG consumption when refreshing or inspecting the map.
       return land==="plain"&&skyHash(ctx.run.seed+"|plain-beast|"+ctx.world.id+"|"+slot+"|"+Math.floor(ctx.run.nam))<.05;
@@ -8407,6 +8501,43 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     [smallBeastEnemyId("da_ho"),"Tiểu Dã Hồ","Một bầy hồ ly nhỏ lẻn xuống phá chuồng gia cầm."]
   ];
   const SMALL_BEAST_IDS=new Set(SMALL_BEAST_DEFS.map(([id])=>id));
+  const SMALL_ROAMER="enemy."+MOD+"_dong_thu";
+  const isSmallBeast=id=>id===SMALL_ROAMER||SMALL_BEAST_IDS.has(id);
+  function vktMortalBeastRun(ctx){
+    const r=ctx?.run;
+    return !!r&&!r.ketThuc&&r.nhanVat?.canhGioi===0&&phamRelicRealm(ctx);
+  }
+  function vktGuaranteedSmallBattle(ctx,req){
+    return vktMortalBeastRun(ctx)&&!req?.coLuat&&!req?.tower&&!ctx.run.tran?.pvp&&!ctx.run.tran?.devTest&&
+      isSmallBeast(req?.enemyId)&&(req.kem??[]).every(x=>isSmallBeast(x.enemyId));
+  }
+  function installMortalBeastCombat(tt,mod){
+    const combat=tt.core["combat/combat"]??coreWith(tt,"setCombatHandler");
+    const enemies=coreWith(tt,"timDich"),text=coreWith(tt,"resolveRef");
+    const log=tt.core["kernel/context"]?.log??coreWith(tt,"baoNguoiChoi")?.log;
+    if(!Array.isArray(combat?.combatGuards)||typeof combat?.taoRequest!=="function"||typeof combat?.finishCombat!=="function"){
+      mod.log("Chưa nạp được luật Quái nhỏ cho Phàm Nhân.");return;
+    }
+    combat.combatGuards.push((ctx,target,effect)=>{
+      if(!vktMortalBeastRun(ctx)||ctx.readOnly||effect?.co_luat)return false;
+      const resolve=ref=>{const token=typeof ref==="string"?/^\{(\w+)\}$/.exec(ref.trim()):null;
+        return text?.resolveRef?.(ctx,ref)??(token?ctx.enc?.vars?.[token[1]]:ref);};
+      const blocked=[resolve(target),...(Array.isArray(effect?.kem)?effect.kem:[]).map(x=>resolve(x.id))]
+        .some(id=>id&&!isSmallBeast(id)&&(ctx.content?.enemies?.get(id)??enemies?.timDich?.(ctx,id))?.loai==="yeu_thu");
+      if(blocked){
+        if(ctx.enc?.nodeFlags)for(const id of ["won","lost","fled","enemy_fled"])delete ctx.enc.nodeFlags[id];
+        log?.(ctx,"Phàm Nhân chỉ có thể đối chiến với Quái nhỏ.");
+      }
+      if(blocked)return true;
+      if(!isSmallBeast(resolve(target))||vktNewbieProtected(ctx))return false;
+      const req=combat.taoRequest(ctx,target,effect??{},ctx.rngFor?.(MOD+":small-battle"));
+      if(!vktGuaranteedSmallBattle(ctx,req))return false;
+      if(ctx.enc?.nodeFlags)for(const id of ["won","lost","fled","enemy_fled"])delete ctx.enc.nodeFlags[id];
+      combat.finishCombat(ctx,req,{thang:true,tuTran:false,finalHpRatio:1,
+        fallenEnemies:[req.enemyId,...(req.kem??[]).map(x=>x.enemyId)]});
+      return true;
+    });
+  }
   const beastQuestRank=row=>SMALL_BEAST_IDS.has(row?.id)?SMALL_BEAST_RANK:row?.canh_gioi;
   function sectBoardRanks(rank,max){
     if(!Number.isInteger(rank)||rank<0)return [];
@@ -8443,7 +8574,8 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       const r=ctx.run,slot=r.viTri,cap=r.nhanVat?.canhGioi;
       if(!ctx.enc||!Number.isInteger(cap)||!ctx.world.hasSlot?.(slot))return;
       const d=h.data()??{},here=(r.noiChon??={})[slot]??((r.noiChon)[slot]={}),old=d.sectBoardCycle;
-      const beat=Math.floor(r.nam/4),stamp=["3-2-1",r.banDo,slot,cap,beat].join("|");
+      const protectedNow=vktNewbieProtected(ctx);
+      const beat=Math.floor(r.nam/4),stamp=["3-2-1-v2",r.banDo,slot,cap,beat,protectedNow?1:0].join("|");
       if(old?.[slot]===stamp&&Array.isArray(here.treoThuong?.viec)){
         here.treoThuong.nam=r.nam;
         kernel.suspend(ctx,"treo_thuong",{loai:"tong_mon"});return;
@@ -8455,13 +8587,13 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
         return typeof check!=="function"||!e.requires||check(e.requires,{...ctx,enc:void 0,noi:slot});
       });
       const jobs=[],reserved=(r.viecNhan??[]).filter(x=>x?.slot);
-      const realms=sectBoardRanks(cap,ladder.length-1);
+      const realms=cap===0?(protectedNow?[]:Array(3).fill(SMALL_BEAST_RANK)):sectBoardRanks(cap,ladder.length-1);
       const small=ctx.content.encounters.get(SMALL_BEAST_QUEST);
       for(const [i,preferred] of realms.entries()){
         const occupied=[...reserved,...jobs];
         const ordered=rows.slice().sort((a,b)=>skyHash(r.seed+"|sect-job|"+stamp+"|"+i+"|"+a.id)-skyHash(r.seed+"|sect-job|"+stamp+"|"+i+"|"+b.id));
         let task;
-        search:for(const rank of sectBoardRankChoices(preferred,cap)){
+        search:for(const rank of cap===0?[SMALL_BEAST_RANK]:sectBoardRankChoices(preferred,cap)){
           const lower=rank===SMALL_BEAST_RANK;
           const candidates=lower?(small?[{...small,treo_thuong:smallBounty}]:[]):ordered;
           for(const radius of [1,2,3,4,6]){
@@ -8495,8 +8627,31 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       });
       if(n)patch[id]={choices};
     }
-    if(Object.keys(patch).length)mod.patchContent(patch);
     return ()=>{
+      const map=tt.game?.env?.content?.encounters;
+      if(map instanceof Map){
+        const id="ev.nhiem_vu_tong_mon",source=map.get(id)??mod.original(id)??{"id":"ev.nhiem_vu_tong_mon","kind":"tong_mon","tien_ich":true,"nhom":"su_vu","dia_diem":true,"mo_thang":true,"ten":"Điện nhiệm vụ","tags":{"noi":["tong_mon"]},"weight":6,"requires":{"mon_phai":true,"not":{"any":[{"dung_dau":"tong"},{"dung_dau":"lao_to"}]}},"vars":{"ke_trom":{"from":"enemy","theo_nguoi_choi":true,"loai":"tu_si","canh_gioi":[0,0]},"chap_su":{"from":"the_luc_nguoi","hang":"elder","cua":"ta"},"quyen_la":{"from":"item","loai":"cong_phap","canh_gioi":[-1,0]}},"text":"Điện nhiệm vụ của sư môn. Trên vách treo đầy ngọc giản: trừ yêu, diệt tà tu, truy bắt phản đồ, áp tải… {chap_su.goi} {chap_su} ngồi sau án, ai nhận việc gì thì ghi sổ việc ấy.\n","choices":[{"text":"Xem ngọc giản nhiệm vụ","effects":[{"treo_thuong":"tong_mon"}]},{"text":"Trấn thủ linh điền (2 năm)","thuong_truc":true,"effects":[{"tu_luyen":{"nam":2,"he_so":1}},{"cong_hien":{"so":10,"theo_canh_gioi":true}},{"goto_scene":"xam_pham","if":{"ngau_nhien":0.5}}]},{"text":"Quét dọn Tàng Kinh Các — làm như mọi khi","requires":{"cap_bac":"<= 1"},"hidden":true,"thuong_truc":true,"effects":[{"tu_luyen":{"nam":0.5,"he_so":0.5}},{"cong_hien":5},{"log":"Nửa năm lau giá sách, phủi bụi ngọc giản. Lúc nghỉ tay, ngươi lật trộm vài trang tâm đắc."},{"phuc_phan":{"nhom":"viec_vat_ngo_tinh","ti_le":[0.25],"cua_so_nam":3,"tran":1}},{"stat":{"ngo_tinh":1},"if":{"node_flag":"phuc.viec_vat_ngo_tinh"}}]},{"text":"Gánh nước linh tuyền — làm như mọi khi","requires":{"cap_bac":"<= 1"},"hidden":true,"thuong_truc":true,"effects":[{"tu_luyen":{"nam":0.5,"he_so":0.5}},{"cong_hien":5},{"log":"Ngày ngày gánh nước suối linh lên đỉnh, vai sưng rồi chai. Hàn khí trong nước thấm dần vào gân cốt."},{"phuc_phan":{"nhom":"viec_vat_can_cot","ti_le":[0.25],"cua_so_nam":3,"tran":1}},{"stat":{"can_cot":1},"if":{"node_flag":"phuc.viec_vat_can_cot"}}]},{"text":"Phụ việc đan phòng — làm như mọi khi","requires":{"all":[{"cap_bac":"<= 1"},{"not":{"phai_son_mon":["khi","kiem","phu","tran"]}}]},"hidden":true,"thuong_truc":true,"effects":[{"tu_luyen":{"nam":0.5,"he_so":0.5}},{"cong_hien":4},{"kinh_nghiem_nghe":{"luyen_dan":2}},{"log":"Nửa năm canh lửa, nghiền dược, rửa lò cho các sư huynh luyện đan. Mùi thuốc ám cả vào áo."}]},{"text":"Phụ việc khí phòng — làm như mọi khi","requires":{"all":[{"cap_bac":"<= 1"},{"phai_son_mon":["khi","kiem"]}]},"hidden":true,"thuong_truc":true,"effects":[{"tu_luyen":{"nam":0.5,"he_so":0.5}},{"cong_hien":4},{"kinh_nghiem_nghe":{"luyen_bao":2}},{"log":"Nửa năm kéo bễ, quai búa, tôi phôi cho khí phòng. Tay ngươi đã quen hơi lửa."}]},{"text":"Phụ việc phù đường — làm như mọi khi","requires":{"all":[{"cap_bac":"<= 1"},{"phai_son_mon":["phu","tran"]}]},"hidden":true,"thuong_truc":true,"effects":[{"tu_luyen":{"nam":0.5,"he_so":0.5}},{"cong_hien":4},{"kinh_nghiem_nghe":{"che_phu":2}},{"log":"Nửa năm mài chu sa, xén giấy phù, chép lại phù văn hỏng. Nét bút ngươi đã vững hơn."}]},{"text":"Về động phủ nghỉ ngơi","effects":[]},{"text":"Quét dọn Tàng Kinh Các — tự tay làm","requires":{"cap_bac":"<= 1"},"hien_khi":{"tat_mini_game":false},"hidden":true,"thuong_truc":true,"effects":[{"loi_choi":{"kieu":"viec_vat","viec":"quet_kinh_cac","ket":{"tot":[{"log":"Bốn quyển lạc tầng đều về đúng kệ, gáy sách thẳng một hàng. {chap_su} kiểm sổ xong, ghi thêm công."},{"cong_hien":8},{"phuc_phan":{"nhom":"viec_vat_ngo_tinh","ti_le":[0.25],"cua_so_nam":3,"tran":1}},{"stat":{"ngo_tinh":1},"if":{"node_flag":"phuc.viec_vat_ngo_tinh"}}],"dat":[{"log":"Nửa năm phủi bụi, xếp sách. Kệ sạch, sổ ghi đủ công."},{"cong_hien":5},{"phuc_phan":{"nhom":"viec_vat_ngo_tinh","ti_le":[0.25],"cua_so_nam":3,"tran":1}},{"stat":{"ngo_tinh":1},"if":{"node_flag":"phuc.viec_vat_ngo_tinh"}}],"hong":[{"log":"Sách còn lộn tầng, người sau phải xếp lại cả kệ. Công ghi chưa được nửa."},{"cong_hien":3},{"npc_relation":{"npc":"{chap_su}","gia_tri":-1},"if":{"not":{"var":"lc_bo_qua"}}}]}}},{"tu_luyen":{"nam":0.5,"he_so":0.5}},{"phuc_phan":{"nhom":"viec_vat_quyen_la","ti_le":[1],"cua_so_nam":5,"tran":1},"if":{"var":{"lc_tim_thay":"quyen_la"}}},{"add_item":"{quyen_la}","if":{"node_flag":"phuc.viec_vat_quyen_la"}},{"log":"Quyển gáy trống ngươi nhặt ra không có trong mục lục. {chap_su} lật qua mấy trang, phẩy tay cho ngươi giữ.","if":{"node_flag":"phuc.viec_vat_quyen_la"}},{"log":"Quyển gáy trống ngươi nhặt ra bị {chap_su} thu vào kho chờ tra lại.","if":{"all":[{"var":{"lc_tim_thay":"quyen_la"}},{"not_node_flag":"phuc.viec_vat_quyen_la"}]}}]},{"text":"Gánh nước linh tuyền — tự tay làm","requires":{"cap_bac":"<= 1"},"hien_khi":{"tat_mini_game":false},"hidden":true,"thuong_truc":true,"effects":[{"loi_choi":{"kieu":"viec_vat","viec":"ganh_nuoc","ket":{"tot":[{"log":"Hai thùng lên tới đỉnh còn đầy tận miệng. {chap_su} nghe kể, ghi thêm công."},{"cong_hien":8},{"phuc_phan":{"nhom":"viec_vat_can_cot","ti_le":[0.25],"cua_so_nam":3,"tran":1}},{"stat":{"can_cot":1},"if":{"node_flag":"phuc.viec_vat_can_cot"}}],"dat":[{"log":"Nửa năm gánh nước lên đỉnh, dọc đường sánh mất ít nhiều. Vai đã chai."},{"cong_hien":5},{"phuc_phan":{"nhom":"viec_vat_can_cot","ti_le":[0.25],"cua_so_nam":3,"tran":1}},{"stat":{"can_cot":1},"if":{"node_flag":"phuc.viec_vat_can_cot"}}],"hong":[{"log":"Mỗi chuyến sánh gần nửa thùng, bể linh tuyền trên đỉnh chẳng mấy khi đầy."},{"cong_hien":3},{"npc_relation":{"npc":"{chap_su}","gia_tri":-1},"if":{"not":{"var":"lc_bo_qua"}}}]}}},{"tu_luyen":{"nam":0.5,"he_so":0.5}}]},{"text":"Phụ việc đan phòng — tự tay làm","requires":{"all":[{"cap_bac":"<= 1"},{"not":{"phai_son_mon":["khi","kiem","phu","tran"]}}]},"hien_khi":{"tat_mini_game":false},"hidden":true,"thuong_truc":true,"effects":[{"loi_choi":{"kieu":"viec_vat","viec":"canh_lua","ket":{"tot":[{"log":"Ba lần đổi hỏa hầu, lửa đều nằm gọn trong dải. Sư huynh đứng lò để ngươi trông trọn mẻ sau."},{"cong_hien":6},{"kinh_nghiem_nghe":{"luyen_dan":3}}],"dat":[{"log":"Nửa năm quạt lửa, nghiền dược cho các sư huynh. Mẻ đan ra lò đủ số."},{"cong_hien":4},{"kinh_nghiem_nghe":{"luyen_dan":2}}],"hong":[{"log":"Củi bùng mấy lần, một mẻ đan khét đáy lò phải đổ đi."},{"cong_hien":2},{"kinh_nghiem_nghe":{"luyen_dan":1}},{"npc_relation":{"npc":"{chap_su}","gia_tri":-1},"if":{"not":{"var":"lc_bo_qua"}}}]}}},{"tu_luyen":{"nam":0.5,"he_so":0.5}}]},{"text":"Phụ việc khí phòng — tự tay làm","requires":{"all":[{"cap_bac":"<= 1"},{"phai_son_mon":["khi","kiem"]}]},"hien_khi":{"tat_mini_game":false},"hidden":true,"thuong_truc":true,"effects":[{"loi_choi":{"kieu":"viec_vat","viec":"canh_lua","ket":{"tot":[{"log":"Lửa lò rèn giữ đều suốt ba lượt nung, phôi ra lò không một vết rạn. Thợ cả gõ thử, tiếng thép trong veo."},{"cong_hien":6},{"kinh_nghiem_nghe":{"luyen_bao":3}}],"dat":[{"log":"Nửa năm canh lửa lò rèn, phôi ra lò đủ dùng."},{"cong_hien":4},{"kinh_nghiem_nghe":{"luyen_bao":2}}],"hong":[{"log":"Lửa lúc bùng lúc lụi, hai phôi nứt dọc sống bị gạt vào đống sắt vụn."},{"cong_hien":2},{"kinh_nghiem_nghe":{"luyen_bao":1}},{"npc_relation":{"npc":"{chap_su}","gia_tri":-1},"if":{"not":{"var":"lc_bo_qua"}}}]}}},{"tu_luyen":{"nam":0.5,"he_so":0.5}}]},{"text":"Phụ việc phù đường — tự tay làm","requires":{"all":[{"cap_bac":"<= 1"},{"phai_son_mon":["phu","tran"]}]},"hien_khi":{"tat_mini_game":false},"hidden":true,"thuong_truc":true,"effects":[{"loi_choi":{"kieu":"viec_vat","viec":"ve_phu","ket":{"tot":[{"log":"Mười đạo phù vẽ một lèo không đứt nét, đạo nào cũng tụ linh quang. Sư huynh coi phù đường đem ra làm mẫu."},{"cong_hien":6},{"kinh_nghiem_nghe":{"che_phu":3}}],"dat":[{"log":"Nửa năm mài chu sa, vẽ lại phù hỏng. Phù vẽ ra dùng được."},{"cong_hien":4},{"kinh_nghiem_nghe":{"che_phu":2}}],"hong":[{"log":"Nét lạc vương chu sa khắp giấy, phù vừa khô đã tắt linh quang. Cả xấp giấy phù bỏ đi."},{"cong_hien":2},{"kinh_nghiem_nghe":{"che_phu":1}},{"npc_relation":{"npc":"{chap_su}","gia_tri":-1},"if":{"not":{"var":"lc_bo_qua"}}}]}}},{"tu_luyen":{"nam":0.5,"he_so":0.5}}]}],"scenes":{"xam_pham":{"text":"Đêm cuối phiên trấn thủ, trận kỳ quanh linh điền rung lên. {ke_trom} đã lách qua khe trận, đang nhổ linh thảo bỏ vào túi.\n","choices":[{"text":"Ra tay bắt kẻ trộm","effects":[{"combat":"{ke_trom}"},{"cong_hien":{"so":15,"theo_canh_gioi":true},"if":"won"},{"danh_vong_lap":{"nuoc":1},"if":"won"},{"log":"Kẻ trộm ôm linh thảo vượt trận mà đi. {chap_su} ghi một chữ \"thất\" vào sổ.","if":"lost"}]},{"text":"Đánh động cho nó chạy","effects":[{"log":"Kẻ trộm giật mình bỏ chạy, rơi lại nửa túi linh thảo. Phiên trấn thủ xong, không công không tội."}]}]}}};
+        const hall={...source,vars:{...source.vars},choices:(source.choices??[]).map((c,i)=>{
+          if(!c.effects)return c;
+          const effects=c.effects.map(e=>{
+            if(e.treo_thuong==="tong_mon")return {[FX]:true};
+            if(e.goto_scene==="xam_pham")return {...e,if:{all:[{var:"ke_trom"},...(e.if?[e.if]:[])]}};
+            if(e.add_item==="{quyen_la}"||e.if?.node_flag==="phuc.viec_vat_quyen_la"&&e.log||
+                e.if?.all?.some(x=>x.not_node_flag==="phuc.viec_vat_quyen_la")&&e.log)
+              return {...e,if:{all:[{var:"quyen_la"},...(e.if?[e.if]:[])]}};
+            return e;
+          });
+          return {...c,effects};
+        })};
+        for(const key of ["ke_trom","chap_su","quyen_la"])if(hall.vars[key])hall.vars[key]={...hall.vars[key],tuy_chon:true};
+        hall.text="Điện nhiệm vụ của sư môn. Trên vách treo đầy ngọc giản; môn nhân nhận việc rồi ghi tên vào sổ.";
+        const raid=hall.scenes?.xam_pham;
+        if(raid)hall.scenes={...hall.scenes,xam_pham:{...raid,choices:raid.choices.map(c=>({...c,effects:c.effects?.map(e=>
+          typeof e.log==="string"?{...e,log:e.log.replaceAll("{chap_su}","Chấp sự")}:e)}))}};
+        map.set(id,hall);
+        const guest="ev.dien_nhiem_vu_khach",g=map.get(guest);
+        if(g&&patch[guest])map.set(guest,{...g,...patch[guest]});
+      }
       // The original task UI also prints the engine's safe rank 0 underneath.
       // Show only the real task grade on the specific Quái nhỏ rows.
       const root=document.body;
@@ -9421,6 +9576,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
         if(gx.upper&&(realmZone(w,from)!=="tien"||realmZone(w,to)!=="tien"))return value;
         return value*TENFOLD_SCALE;
       });
+      installQuarterTravelTime(mod);
       const heavenReady=installHeavenNotice(tt,mod);
       const upperStats=installUpperStats(tt,mod,gate+1,ladder);
       const ascension=installAscension(tt,mod,gate+1,ladder,upperStats);
@@ -9446,6 +9602,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       installBeastTerritory(tt,mod);
       installWinterGate(tt,mod);
       installStoryScenes(tt,mod);
+      installAuthoredStoryRepairs(mod);
       const sectBoardReady=installSectBoardRanks(tt,mod,ladder);
       const itemDiscovery=VKT_ENABLE_ITEM_REWORK?installItemDiscovery(tt,mod,realms):()=>{};
       const newbieProtection=installNewbieProtection(tt,mod);
@@ -9650,6 +9807,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
         realmLoot();
         longevityDrops();
         newbieProtection();
+        installMortalBeastCombat(tt,mod);
         itemDiscovery();
         mortalRetreatReady();
           atmosphere();
