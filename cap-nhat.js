@@ -1,5 +1,5 @@
 globalThis.phamNhanCapNhat = [
-  {"id":"pham-nhan-trang-bi-02596","ngay":"2026-12-06","tieu":"Trang bị hai bên nhân vật","noiDung":["Pháp khí bên trái, Tâm pháp bên phải. Bỏ lưới giữa, giữ hàng Trang bị bên dưới.","Chọn món trong túi rồi bấm Trang bị; bấm ô đang đeo để tháo."]},
+  {"id":"pham-nhan-khoi-phuc-02597","ngay":"2026-12-06","tieu":"Khôi phục lưới kinh mạch","noiDung":["Bỏ bố cục hai cột, dùng lại lưới kinh mạch và thao tác xếp đồ như trước."]},
   {"id":"pham-nhan-bao-ho-02594","ngay":"2026-12-06","tieu":"Chuyển cảnh Bảo hộ tân thủ","noiDung":["Thông báo mở và đóng nhẹ hơn. Không đổi nội dung bảo hộ.","Tán công mở đúng điều kiện Luyện Khí, hiển thị lý do khi bị khóa.","Chọn tốc độ phát trận từng mức ×1 đến ×10."]},
   {"id":"pham-nhan-giao-dien-02593","ngay":"2026-12-06","tieu":"Giao diện xanh ngọc","noiDung":["Đổi màu nền, nút và khung popup. Hai nút Nhập định và Thôi cùng kích cỡ.","Giữ nguyên bản đồ, cách chơi và dữ liệu lưu."]},
   {"id":"pham-nhan-khoi-dong-02592","ngay":"2026-12-06","tieu":"Sửa lỗi khởi động","noiDung":["Sửa lỗi game nạp hai lần và báo trùng Tam Giới. Không xóa dữ liệu lưu."]},
