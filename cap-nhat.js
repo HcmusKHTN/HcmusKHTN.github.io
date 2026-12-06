@@ -1,4 +1,5 @@
 globalThis.phamNhanCapNhat = [
+  {"id":"pham-nhan-vai-tho-truc-02607","ngay":"2026-12-06","tieu":"Vải sờn và trục giấy cũ","noiDung":["Khung bật lên có nền vải thô sờn mép, vải và chữ phấp phới nhẹ.","Bản đồ mở như cuộn trục giấy ố; không đổi cách điều khiển bản đồ."]},
   {"id":"pham-nhan-mo-dau-tai-ban-do-02606","ngay":"2026-12-06","tieu":"Lời mở đầu lúc tải bản đồ","noiDung":["Đoạn chữ mở đầu hiện trong lúc game tải bản đồ. Vẫn báo tiến độ nếu chờ lâu."]},
   {"id":"pham-nhan-may-mong-02605","ngay":"2026-12-06","tieu":"Mây bản đồ mỏng và liền hơn","noiDung":["Làm mỏng lớp mây và làm mềm rìa vùng đã khám phá. Không đổi tầm mở bản đồ."]},
   {"id":"pham-nhan-hap-hoi-sau-thang-02604","ngay":"2026-12-06","tieu":"Đi đường khi hấp hối","noiDung":["Khi hấp hối, chỉ chặn hành trình dài hơn 6 tháng. Di chuyển vẫn không hồi thương."]},
