@@ -24,7 +24,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/choi
-          cat assets-part-{01..12}.bin > "$RUNNER_TEMP/game.zip"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/HcmusKHTN/HcmusKHTN.github.io/releases/download/web-base-1/Pham_Nhan_Web_Assets.zip --output "$RUNNER_TEMP/game.zip"
+          echo "fb798868a8166f8cabcdf916f7f4dc4e303bab5b0dc404f339ddd0f2818010ef  $RUNNER_TEMP/game.zip" | sha256sum -c -
           unzip -tq "$RUNNER_TEMP/game.zip"
           unzip -q "$RUNNER_TEMP/game.zip" -d public
           cp home.html public/index.html
