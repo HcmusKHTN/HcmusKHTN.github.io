@@ -6769,7 +6769,12 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     });
     patch("core/world/travel","travelTo",orig=>function(ctx,to,...args){
       if(ctx?.run&&to!==ctx.run.viTri&&ctx.run.nhanVat?.thuongThe>=3&&ctx.world?.hasSlot?.(to)&&
-         vktLongTravelWhileWounded(ctx.run,travel?.travelYears?.(ctx,to)))throw Error(VKT_HOSPICE_NO_TRAVEL);
+         vktLongTravelWhileWounded(ctx.run,travel?.travelYears?.(ctx,to))){
+        const notify=tt.core["kernel/context"]?.baoNguoiChoi??coreWith(tt,"baoNguoiChoi")?.baoNguoiChoi;
+        if(typeof notify==="function")notify(ctx,VKT_HOSPICE_NO_TRAVEL);
+        else ctx.run.thongBao=VKT_HOSPICE_NO_TRAVEL;
+        return "khong_tick";
+      }
       return withTravel(ctx,()=>orig.call(this,ctx,to,...args));
     });
     // Native transmission lasts 0.05 year (less than one month); it still
@@ -7289,7 +7294,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     mod.modify("mapTooltip",({slot,value})=>{
       if(tt.phase!=="ready"||!Array.isArray(value))return value;
       const run=tt.state().run,reign=dataFor(run)[VKT_IMPERIAL_KEY];
-      return reign?.slot===slot&&playerImperialReign(run,reign.key)&&!isUpperMap(run.banDo)?
+      return !!slot&&reign?.slot===slot&&playerImperialReign(run,reign.key)&&!isUpperMap(run.banDo)?
         [...value,reign.dynastyName+" · "+courtTier(reign)[0]]:value;
     });
     mod.modify("statTooltip",({stat,value})=>{
