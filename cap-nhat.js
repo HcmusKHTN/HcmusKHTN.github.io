@@ -1,0 +1,59 @@
+globalThis.phamNhanCapNhat = [
+  {
+    "id": "pham-nhan-20261206121452860258",
+    "ngay": "2026-12-06",
+    "tieu": "Tam Giới và Họa Đồ Giám",
+    "noiDung": [
+      "Tam Giới 0.25.78 có sẵn trong game, không cần cài mod.",
+      "Họa Đồ Giám mặc định bật; có thể tắt ở trang vào game.",
+      "Cân lại giá tàn quyển Huyền phẩm và giới hạn dùng đan.",
+      "Video đột phá lỗi sẽ chuyển về hoạt cảnh gốc."
+    ]
+  },
+  {
+    "id": "pham-nhan-20261206012207649281",
+    "ngay": "2026-12-06",
+    "tieu": "Sự kiện có nhiều lượt chọn",
+    "noiDung": [
+      "Thêm lượt lựa chọn cho 6 sự kiện.",
+      "Khắc bia rùa mở thêm lời thoại khi gặp Cá chép độ kiếp."
+    ]
+  },
+  {
+    "id": "pham-nhan-20261206011135458378",
+    "ngay": "2026-12-06",
+    "tieu": "Gác cổng đêm tuyết",
+    "noiDung": [
+      "Sự kiện có nhiều lượt chọn và hậu quả theo nhân vật.",
+      "Bỏ cổng làm thành thất thủ; có thể chuộc lỗi bằng nhiệm vụ trấn giữ ngoại thành."
+    ]
+  },
+  {
+    "id": "pham-nhan-20261206005648797796",
+    "ngay": "2026-12-06",
+    "tieu": "Khôi phục sự kiện yêu thú",
+    "noiDung": [
+      "Sửa 92 sự kiện bị mất lựa chọn Rời đi.",
+      "Khôi phục Tiểu Dã Thử và sự kiện Quái nhỏ ven đường."
+    ]
+  },
+  {
+    "id": "pham-nhan-20261206005005686784",
+    "ngay": "2026-12-06",
+    "tieu": "Tích hợp Tam Giới",
+    "noiDung": [
+      "Nội dung bản 0.25.74 đã có sẵn trong game.",
+      "Không cần cài hay bật mod riêng."
+    ]
+  },
+  {
+    "id": "pham-nhan-20261206004437687423",
+    "ngay": "2026-12-06",
+    "tieu": "Màn mở đầu mới",
+    "noiDung": [
+      "Đổi tên và logo thành Phàm Nhân Tu Tiên.",
+      "Thay lời mở đầu và thêm ấn chữ 凡人修仙.",
+      "Các thay đổi mới sẽ hiện trong mục Thông báo."
+    ]
+  }
+];
