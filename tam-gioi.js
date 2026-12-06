@@ -9319,13 +9319,13 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
   function installFirstForestTiger(tt,mod){
     const action=MOD+"_ho_vuong_rung_dau";
     const get=r=>r?.modData?.[MOD]?.firstForestTiger;
+    const seen=m=>m?.modData?.[MOD]?.forestTigerSeen===true;
     const held=s=>s?.stage==="film"||s?.stage==="flee"||s?.stage==="aftermath";
     const logFx=tt.core["kernel/effects"];
     mod.addAction(action,(ctx,arg,h)=>{
       const before=get(ctx.run);
       let next;
-      if(arg?.op==="arm"&&!before&&ctx.run.nhanVat&&!ctx.run.ketThuc)next={stage:"armed"};
-      if(arg?.op==="open"&&before?.stage==="armed"&&!ctx.run.active&&!ctx.run.tran&&
+      if(arg?.op==="open"&&!seen(ctx.meta)&&(!before||before.stage==="armed")&&!ctx.run.active&&!ctx.run.tran&&
         !ctx.run.ketThuc&&!ctx.run.realmTrip&&vktTigerForest(ctx.world,arg.to))
         next={stage:"film",from:ctx.run.viTri};
       if(arg?.op==="played"&&before?.stage==="film")next={...before,stage:"flee"};
@@ -9340,18 +9340,28 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     return ()=>{
       const g=tt.game,nativeBirth=g.newRun,nativeEnter=g.enterNode,nativeAct=g.act;
       let internal=0,present=null,timer=0;
-      const step=(op,to)=>{internal++;try{return g.modAction(MOD,action,{op,to});}finally{internal--;queue();}};
+      const remember=()=>{
+        if(!seen(g.state.meta))g.ben(meta=>{
+          meta.modData={...meta.modData,[MOD]:{...meta.modData?.[MOD],forestTigerSeen:true}};
+        });
+      };
+      const step=(op,to)=>{
+        internal++;try{
+          const before=get(g.state.run)?.stage,result=g.modAction(MOD,action,{op,to});
+          if(op==="played"&&before==="film"&&get(g.state.run)?.stage==="flee")remember();
+          return result;
+        }finally{internal--;queue();}
+      };
       g.act=function(...args){if(!internal&&held(get(g.state.run)))return;return nativeAct.apply(this,args);};
       g.newRun=function(opts,...args){
         if(held(get(g.state.run)))return;
-        const prev=g.state.run, key=prev&&ascIdentity(prev),result=nativeBirth.call(this,opts,...args),after=g.state.run;
-        if(!opts?.fromCode&&after?.nhanVat&&(!prev||ascIdentity(after)!==key))step("arm");
-        return result;
+        if(get(g.state.run)?.stage==="done")remember();
+        return nativeBirth.call(this,opts,...args);
       };
       g.enterNode=function(to,...args){
         const r=g.state.run,state=get(r),w=g.env.world;
         if(held(state))return;
-        if(state?.stage==="armed"&&r?.nhanVat&&!r.active&&!r.ketThuc&&!r.tran&&!r.realmTrip&&!g.locked&&
+        if(!seen(g.state.meta)&&(!state||state.stage==="armed")&&r?.nhanVat&&!r.active&&!r.ketThuc&&!r.tran&&!r.realmTrip&&!g.locked&&
           !g.state.saveLock&&vktTigerForest(w,to)&&!g.travelBlockReason?.(to)){
           step("open",to);
           if(held(get(g.state.run)))return;
@@ -9361,6 +9371,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       function queue(delay=0){if(!timer)timer=setTimeout(()=>{timer=0;sync();},delay);}
       function sync(){
         const r=g.state.run,s=get(r),key=r&&!r.ketThuc&&held(s)?ascIdentity(r)+"|"+s.stage:null;
+        if(["flee","aftermath","done"].includes(s?.stage))remember();
         if(present?.key===key)return;
         if(present){present.close();present=null;}
         if(!key)return;
