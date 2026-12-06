@@ -9098,7 +9098,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
   }
 
   // Local QA switch for this ZIP, not an account/admin credential.
-  const TEST_UNLOCK_KEY="mod:"+MOD+":test-unlocked-community-57", TEST_RENOUNCE_KEY="mod:"+MOD+":test-renounced";
+  const TEST_UNLOCK_KEY="mod:"+MOD+":test-unlocked-pntt-02615", TEST_RENOUNCE_KEY="mod:"+MOD+":test-renounced";
   let unlockedFor=null,testRenouncedFor=null;
   try { unlockedFor=sessionStorage.getItem(TEST_UNLOCK_KEY);testRenouncedFor=sessionStorage.getItem(TEST_RENOUNCE_KEY); }catch(_){}
   const testUnlockedFor=run=>!!run&&ascIdentity(run)===unlockedFor;
@@ -9112,7 +9112,123 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     try{if(testRenouncedFor)sessionStorage.setItem(TEST_RENOUNCE_KEY,testRenouncedFor);else sessionStorage.removeItem(TEST_RENOUNCE_KEY);}catch(_){}
   }
   const testRenounced=run=>!!run&&run.ketThuc?.lyDo==="tu_bo"&&testRenouncedFor===ascIdentity(run);
-  function installTestBreakthrough(){return root=>({wrap:root.ownerDocument.createDocumentFragment(),refresh(){}});}
+  function installTestBreakthrough(tt,mod,ladder,gate,rankMigration){
+    const ACTION=MOD+"_test_dot_pha";
+    const CODE_HASH="d38f9f79451dff1bdcee443b084923f42fe8ff4725e3c45aca351cb735012cc4";
+    const native=tt.core["progress/dot_pha"]?.resolveBreakthrough;
+    let forcedRealm=null, clicking=false;
+    const isUnlocked=testUnlockedFor;
+    const canTest=(unlockOnly=false)=> {
+      if(document.querySelector("dialog.pn-ket-dan-film[open]")) return "Chờ hết cảnh Kết Đan trước.";
+      const {run,saveLock}=tt.state();
+      if(!run||run.ketThuc) return "Cần một kiếp đang chơi.";
+      if(typeof native!=="function") return "Phiên bản game này chưa hỗ trợ nút test.";
+      if(saveLock||tt.game.locked) return "Đóng tab game còn mở rồi thử lại.";
+      if(tt.game.oneLifeActive) return "Không bật test trong kiếp chơi một mạng.";
+      if(rankMigration.needs(run)) return "Chờ nâng cấp bản lưu trước.";
+      if(ascBusy(run)||run.tamMa) return "Đóng sự kiện, kết thúc trận hoặc dừng hoạt động đang chạy trước.";
+      if(ascRank(run)>=gate+1&&tt.game.env.world.id!==ASC_ATLAS_ID) return "Chờ chuyển sang Tam Giới rồi thử tiếp.";
+      if(!unlockOnly&&!ladder[ascRank(run)+1]) return "Đã tới đại cảnh giới cuối.";
+      return "";
+    };
+    mod.modify("breakthroughChance",({realm,value})=>realm===forcedRealm?1:value);
+    mod.addAction(ACTION,(ctx,expected,h)=>{
+      const run=ctx.run, n=run.nhanVat, oldRank=ascRank(run);
+      if(clicking!==true || !isUnlocked(run)||expected!==oldRank||canTest()||ascBusy(run)) return "khong_tick";
+      const d=h.data()??{};
+      if(oldRank===gate&&!valid(d.route)){
+        const a=snapshot(run,ctx.content.encounters);
+        // Only when a test save has not earned any route. This never
+        // changes the native body/path used to choose the destination.
+        if(!a.auto) h.setData({...d,route:"thien"});
+      }
+      const had=Object.hasOwn(run.flags,"co_cong_phap"), prior=run.flags.co_cong_phap;
+      try{
+        if(oldRank===0)run.flags.co_cong_phap=true;
+        forcedRealm=oldRank+1;
+        if(native(ctx,{dan:[],thieuDot:0})!=="thanh_cong"||n.canhGioi!==oldRank+1)
+          throw new Error("Nút test chưa đột phá được; tiến trình chưa bị đổi.");
+      }finally{
+        forcedRealm=null;
+        if(oldRank===0){if(had)run.flags.co_cong_phap=prior;else delete run.flags.co_cong_phap;}
+      }
+      h.setData({...h.data(),didTestBreakthrough:true});
+      return "khong_tick";
+    });
+    return root=>{
+      const doc=root.ownerDocument;
+      let taps=0, lastTap=0, formOpen=false, feedback="", draft="";
+      const wrap=doc.createElement("section");
+      wrap.style.cssText="text-align:right;margin-top:12px";
+      const refresh=()=>{
+        const active=tt.state().run, rank=ascRank(active), why=canTest();
+        const hadFocus=doc.activeElement?.dataset?.testField==="true";
+        wrap.replaceChildren();
+        const make=(parent,tag,txt)=>{
+          const el=doc.createElement(tag);if(txt)el.textContent=txt;parent.append(el);return el;
+        };
+        if(dataFor(active).didTestBreakthrough) make(wrap,"small","Kiếp này đã dùng đột phá test. ");
+        if(isUnlocked(active)){
+          const btn=make(wrap,"button",ladder[rank+1]?(rank===gate?"Phi thăng test":"Đột phá test")+" → "+ladder[rank+1].ten:"Đột phá test");
+          btn.type="button";btn.disabled=!!why||clicking;
+          btn.onclick=()=>{
+            if(clicking||canTest())return;
+            clicking=true;btn.disabled=true;
+            try{
+              tt.game.modAction(MOD,ACTION,rank);
+              if(ascRank(tt.state().run)===rank+1){
+                tt.game.flushSave?.();
+                const current=tt.state().run;
+                const note="Đột phá test thành công: "+ladder[rank+1].ten+".";
+                if(rank!==gate&&ascIdentity(current)===unlockedFor&&rank!==2)vktToast(tt.ui,note);
+              }
+            }finally{clicking=false;refresh();}
+          };
+          const close=make(wrap,"button","Tắt test");
+          close.type="button";close.style.marginLeft="8px";
+          close.onclick=()=>{
+            setTestUnlock(null);
+            formOpen=false;feedback="";taps=0;lastTap=0;refresh();
+          };
+          make(wrap,"p","Bản tester: dùng hồ sơ trình duyệt và kiếp chơi riêng. Tắt test để thử điều kiện chơi thật.");
+          if(why) make(wrap,"p",why);
+        }else{
+          const bang=make(wrap,"button","!");
+          bang.type="button";bang.setAttribute("aria-label","Dấu chấm than");
+          bang.style.cssText="font-size:11px;min-width:19px;padding:0 4px;opacity:.6;";
+          bang.onclick=()=>{
+            const now=Date.now();taps=now-lastTap<=1800?taps+1:1;lastTap=now;
+            if(taps===5){formOpen=true;taps=0;refresh();wrap.querySelector("input")?.focus();}
+          };
+          if(formOpen){
+            const form=make(wrap,"form");
+            form.style.cssText="margin-top:8px";
+            make(form,"p","Mỗi lần bấm Đột phá test lên một đại cảnh giới trong kiếp hiện tại.");
+            const input=make(form,"input");
+            input.type="password";input.setAttribute("aria-label","Mã test");
+            input.dataset.testField="true";input.placeholder="Nhập mã test";input.autocomplete="off";
+            input.maxLength=32;input.value=draft;input.oninput=()=>{draft=input.value;};
+            const enter=make(form,"button","Mở test");enter.type="submit";
+            enter.style.marginLeft="8px";
+            form.onsubmit=async e=>{
+              e.preventDefault();
+              const reason=canTest(true);
+              if(!globalThis.crypto?.subtle){feedback="Mở game bằng HTTPS để kiểm tra mã test.";refresh();return;}
+              const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(draft.trim().toLowerCase()))),b=>b.toString(16).padStart(2,"0")).join("");
+              if(hash!==CODE_HASH){feedback="Mã không đúng.";draft="";refresh();return;}
+              if(reason){feedback=reason;refresh();return;}
+              setTestUnlock(tt.state().run);
+              draft="";feedback="";formOpen=false;
+              refresh();
+            };
+            if(feedback){const status=make(form,"p",feedback);status.setAttribute("role","status");}
+            if(hadFocus)input.focus();
+          }
+        }
+      };
+      return {wrap,refresh};
+    };
+  }
   const VKT_HERO_PRESETS = [
   // === 18 NAM TU SĨ & YÊU TỘC ===
   { id: 'nam_kiem', gender: 'nam', label: 'Bạch Y Kiếm Tiên' },
