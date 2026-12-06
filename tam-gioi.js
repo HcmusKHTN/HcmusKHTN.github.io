@@ -1398,7 +1398,10 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
     // Select the map of the persistent run, not a global flag. The native
     // loader then verifies the same world ID during save preparation.
     if(isUpperMap(seen?.banDo)&&typeof mod.setMap==="function"){
-      mod.setMap({base:seen.banDo===ASC_LEGACY_ID?ASC_COMPAT_BASE:ASC_ATLAS_BASE,seaRoutes:{}});
+      // The PNTT web release serves the atlas from its own static origin.
+      // Native map loading fetches this base directly; no mod service worker route is needed.
+      const base=seen.banDo===ASC_LEGACY_ID?ASC_COMPAT_BASE:ASC_ATLAS_BASE;
+      mod.setMap({base:new URL(base,location.origin).href,seaRoutes:{}});
 
     }
     let inFlight=false,committed=false,lastError="",blockKey="",prewarmedPham=null,bornOnAtlas=null;
@@ -1493,7 +1496,8 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       inFlight=true;lastError="";
       try{
         const toAtlas=ascRank(firstRun)>=min, fromLegacy=toAtlas&&atLegacy();
-        if(toAtlas&&!navigator.serviceWorker?.controller)throw Error("Bản đồ chưa sẵn sàng. Tải lại game trong Chrome/Edge rồi thử.");
+        if(toAtlas&&location.protocol!=="https:"&&!navigator.serviceWorker?.controller)
+          throw Error("Mở bản PNTT qua HTTPS để tải bản đồ phi thăng.");
         const firstAscent=toAtlas&&!fromLegacy,inkStarted=performance.now();
         if(firstAscent){
           if(document.querySelector("dialog[data-vkt-heaven-pronouncement], dialog[data-thien-dao-diet]"))return;
