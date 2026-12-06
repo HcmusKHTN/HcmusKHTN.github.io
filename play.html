@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02605"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02606"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02605"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02606"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -217,18 +217,57 @@
         z-index: 100;
         display: grid;
         place-items: center;
-        background: radial-gradient(ellipse 85% 75% at 50% 38%, #f7f1e1 0%, #eadfc6 55%, #ddd1b4 100%);
+        background: radial-gradient(ellipse 85% 75% at 50% 38%, #f6faf5 0%, #e8f2e9 57%, #bcceca 100%);
         color: #1d1a16;
         font-family: "Noto Serif", serif;
         transition: opacity 0.5s ease-out;
       }
       #tai.xong { opacity: 0; pointer-events: none; }
       #tai div { text-align: center; }
-      #tai b { display: block; font-size: 64px; font-weight: 400; color: #a31d1d; animation: tai-tho 1.8s ease-in-out infinite; }
-      #tai span { font-size: 14px; letter-spacing: 0.2em; opacity: 0.7; }
-      @keyframes tai-tho { 50% { opacity: 0.35; } }
+      #tai .pn-boot-paper{width:min(680px,calc(100% - 36px));display:grid;justify-items:center;gap:clamp(12px,3vw,25px)}
+      #tai b{font-family:"Noto Serif SC",serif;font-size:clamp(22px,5vw,36px);letter-spacing:.14em;padding:.35em .55em .35em .70em;border-radius:9px;background:var(--pn-jade,#17604e);color:#f7fcf8;font-weight:700;box-shadow:0 5px 14px #143f3638}
+      #tai p{margin:0;max-width:32ch;min-height:3.9em;text-wrap:balance;color:var(--pn-ink,#142e2a);font-weight:700;line-height:1.55;font-size:clamp(20px,4.3vw,36px)}
+      #tai .pn-boot-status{font-size:13px;letter-spacing:.07em;opacity:0;transition:opacity .25s ease}
+      #tai.pn-boot-slow .pn-boot-status{opacity:.67}
+      @media(prefers-reduced-motion:reduce){#tai,#tai .pn-boot-status{transition:none}}
     </style>
-    <div id="tai" data-nosnippet><div><b>道</b><span>Đang tải…</span></div></div>
+    <div id="tai" data-nosnippet role="status" aria-label="Đang mở game" aria-busy="true">
+      <div class="pn-boot-paper"><b lang="zh-Hans">凡人修仙</b><p id="pn-boot-verse" aria-hidden="true"></p><span class="pn-boot-status">Đang tải…</span></div>
+    </div>
+    <script>
+      (function(){
+        var cover=document.getElementById("tai"),verse=document.getElementById("pn-boot-verse");
+        var quote={
+          vi: 'Trời chỉ ban cho phàm nhân trăm năm, nhưng chưa từng hỏi phàm nhân có bằng lòng chết hay không.',
+          en: "Heaven grants mortals a hundred years, yet never asks whether they are willing to die.",
+          zh: "天只赐凡人百年，却从未问过凡人是否甘愿一死。"
+        };
+        var slow=0,timer=0,wasHidden=false,letters=[],count=0;
+        var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function reset(){
+          var lang="";
+          try{lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("lang")||"";}catch(_){}
+          var line=quote[lang]||quote.vi;
+          if(line!==window.__pnttBootVerseLine){
+            letters=Array.from(line);count=0;window.__pnttBootVerseLine=line;window.__pnttBootVerseCount=0;verse.textContent="";
+          }
+        }
+        function tick(){
+          if(!cover.isConnected||window.__tuTienReady){clearInterval(timer);clearTimeout(slow);return;}
+          if(cover.classList.contains("xong")||window.__tuTienWaitingUser){
+            if(!wasHidden){wasHidden=true;clearTimeout(slow);cover.classList.remove("pn-boot-slow");}
+            return;
+          }
+          if(wasHidden){wasHidden=false;slow=setTimeout(showSlow,12000);}
+          reset();
+          var next=reduce?letters.length:Math.min(letters.length,count+2);
+          if(next!==count){count=next;verse.textContent=letters.slice(0,count).join("");window.__pnttBootVerseCount=count;}
+        }
+        function showSlow(){if(cover.isConnected&&!cover.classList.contains("xong")&&!window.__tuTienReady)cover.classList.add("pn-boot-slow");}
+        slow=setTimeout(showSlow,12000);
+        tick();timer=setInterval(tick,55);
+      })();
+    </script>
     <!-- Chữ màn chờ và hộp lỗi thuần HTML theo ngôn ngữ đã chọn (hiện trước khi bundle chạy nên không dùng được t()).
          Cùng cách đọc với app/src/i18n/lang.ts: ?lang= trên địa chỉ, rồi localStorage "lang". Thêm ngôn ngữ thì thêm một bảng ở đây. -->
     <script>
