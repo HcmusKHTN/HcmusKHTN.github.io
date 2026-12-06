@@ -1,5 +1,16 @@
 globalThis.phamNhanCapNhat = [
   {
+    "id": "tam-gioi-02579",
+    "ngay": "2026-12-06",
+    "tieu": "Đồ rơi, đan hồi phục và chỉ đường tân thủ",
+    "noiDung": [
+      "Thông báo ghi đúng đồ nhận được. Hóa Hình Đan nằm ở Ngự Linh.",
+      "Trong trận ưu tiên đan hồi phục bậc cao; ngoài trận tối đa 3 viên trong 5 năm, không dùng nếu hồi dư.",
+      "Đan tăng thọ rơi 0,025% ở núi rừng, Tử Địa hoặc vùng Vực Ngoại đang chiếm.",
+      "Nét đứt chỉ đến tông môn gần nhất để tìm Dẫn Khí Quyết."
+    ]
+  },
+  {
     "id": "pham-nhan-ten-game-20261206123706",
     "ngay": "2026-12-06",
     "tieu": "Đồng bộ tên game",

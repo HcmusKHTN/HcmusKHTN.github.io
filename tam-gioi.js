@@ -2795,15 +2795,110 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       return [{id:EV,kind:"tien_ich",group:"khac"},...value];
     });
     function nearestSect(r,w){
-      const there=w.slot(r.viTri);if(!there)return null;
-      let best=null,dist=Infinity;
-      for(const s of w.slots??[]){
-        if(s.an&&!r.daKhamPha?.includes(s.id))continue;
-        const name=sect(w,s.id),d=(s.x-there.x)**2+(s.y-there.y)**2;
-        if(name&&d<dist){best=name;dist=d;}
+      const there=w?.hasSlot?.(r.viTri)&&w.slot(r.viTri);
+      if(!there||there.ngoaiHai||there.dao)return null;
+      const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&!p.ngoaiHai&&!p.haven&&!p.dao
+        &&(!p.an||r.daKhamPha?.includes(p.id))&&(!w.tho||w.tho(there.id)===w.tho(p.id))
+        &&(!w.cachNuoc||!w.cachNuoc(there.id,p.id));
+      const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const coast=w.geoV22?.coast, onAtlas=Array.isArray(coast)&&coast.length>=3&&pointInAtlas(there.x,there.y,coast);
+      const dry=(a,b)=>{
+        if(w.cachNuoc?.(a.id,b.id))return false;
+        if(!onAtlas)return true;
+        const steps=Math.max(1,Math.ceil(distance(a,b)/8));
+        for(let i=0;i<=steps;i++){
+          const f=i/steps;
+          if(!pointInAtlas(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,coast))return false;
+        }
+        return true;
+      };
+      const slots=(w.slots??[]).filter(valid);
+      const candidates=slots.flatMap(p=>{const name=sect(w,p.id);return name?[{p,name,d:distance(there,p)}]:[];})
+        .sort((a,b)=>a.d-b.d||a.p.id.localeCompare(b.p.id));
+      let best=null;
+      for(const {p,name,d} of candidates){
+        if(best&&d>=best.length)break;
+        if(dry(there,p)){best={name,points:[there,p],length:d};break;}
+        // Genuine headlands may need waypoints. Limit the local search so it never
+        // freezes the map; omit an impossible leg rather than point out to sea.
+        const corridor=slots.filter(q=>q.id!==there.id&&q.id!==p.id&&distance(q,there)+distance(q,p)<=d*1.9+45)
+          .sort((a,b)=>distance(a,there)+distance(a,p)-distance(b,there)-distance(b,p)).slice(0,38);
+        const pts=[there,p,...corridor],dist=pts.map(()=>Infinity),prior=[],seen=new Set();
+        dist[0]=0;
+        while(seen.size<pts.length){
+          let j=-1;
+          for(let i=0;i<pts.length;i++)if(!seen.has(i)&&Number.isFinite(dist[i])&&(j<0||dist[i]<dist[j]))j=i;
+          if(j<0||j===1)break;
+          seen.add(j);
+          for(let i=1;i<pts.length;i++){
+            if(seen.has(i))continue;
+            const next=dist[j]+distance(pts[j],pts[i]);
+            if(next<dist[i]&&(!best||next<best.length)&&dry(pts[j],pts[i])){dist[i]=next;prior[i]=j;}
+          }
+        }
+        if(Number.isFinite(dist[1])&&(!best||dist[1]<best.length)){
+          const route=[];for(let i=1;i!==undefined;i=prior[i])route.unshift(pts[i]);
+          best={name,points:route,length:dist[1]};
+        }
       }
       return best;
     }
+    const installGuide=()=>mod.ui.addSlot("mapLayer",{id:"dan_khi_duong_moi",mount(layer,api){
+      const map=api.map,cam=map?.cam,Graphics=api.pixi?.Graphics;
+      if(!cam||!Graphics)return;
+      const route=new Graphics(),front=map.pins?.root,screen=!!front;
+      (front??layer).addChild(route);route.eventMode="none";route.label="Đường đến tông môn nhận Dẫn Khí Quyết";
+      let selection=null,lastWorld=null,lastGeo=null,lastSlot=null,lastChart=null,needs=false,lastDraw="";
+      function redraw(){
+        const {run,world}=active(),show=early(run,world)&&!knows(run)&&!memberSlot(run)&&!run.realmTrip;
+        if(show!==needs||world!==lastWorld||world?.geoV22!==lastGeo||run?.viTri!==lastSlot||run?.daKhamPha?.length!==lastChart){
+          needs=show;lastWorld=world;lastGeo=world?.geoV22;lastSlot=run?.viTri;lastChart=run?.daKhamPha?.length;
+          selection=show?nearestSect(run,world):null;
+          lastDraw="";
+        }
+        const key=selection?.length>0?[cam.x,cam.y,cam.scale,cam.width,cam.height].join("|"):"off";
+        if(lastDraw===key)return;
+        lastDraw=key;route.clear();
+        if(selection?.length>0){
+          const scale=screen?1:Math.max(.05,cam.scale);
+          const project=p=>screen?cam.worldToScreen(p.x,p.y):[p.x,p.y];
+          const commands=[];
+          for(let i=1;i<selection.points.length;i++){
+            const [x,y]=project(selection.points[i-1]),[a,b]=project(selection.points[i]);
+            const len=Math.hypot(a-x,b-y);
+            if(!len)continue;
+            // Clip the regular dash pattern before emitting graphics on large/zoomed maps.
+            const sx=(a-x)/len,sy=(b-y)/len,dash=8/scale,step=15/scale;
+            let start=Math.min(8/scale,len*.16),end=len;
+            if(screen&&Number.isFinite(cam.width)&&Number.isFinite(cam.height)){
+              let lo=0,hi=len;
+              for(const [at,v,boundary] of [[x,sx,cam.width],[y,sy,cam.height]]){
+                if(Math.abs(v)<1e-8){if(at<-12||at>boundary+12)hi=-1;continue;}
+                const m=(-12-at)/v,n=(boundary+12-at)/v;
+                lo=Math.max(lo,Math.min(m,n));hi=Math.min(hi,Math.max(m,n));
+              }
+              end=Math.min(hi,len);start+=Math.max(0,Math.floor((lo-start)/step))*step;
+            }
+            for(let j=start;j<end;j+=step){
+              const k=Math.min(len,j+dash);
+              commands.push([x+sx*j,y+sy*j,x+sx*k,y+sy*k]);
+            }
+          }
+          for(const [width,color,alpha] of [[5,0x482d22,.85],[2.45,0xffd486,1]]){
+            for(const [a,b,c,d] of commands)route.moveTo(a,b).lineTo(c,d);
+            if(commands.length)route.stroke({width:width/scale,color,alpha,cap:"round"});
+          }
+          const [x,y]=project(selection.points.at(-1));
+          route.circle(x,y,8/scale).stroke({width:4/scale,color:0x482d22,alpha:.9})
+            .circle(x,y,8/scale).stroke({width:2/scale,color:0xffd486});
+        }
+        map.requestRender?.();
+      }
+      const off=tt.subscribe(redraw);
+      const offCam=cam.onChange?.(redraw);
+      redraw();
+      return ()=>{if(typeof off==="function")off();if(typeof offCam==="function")offCam();else if(Array.isArray(cam.listeners)){const i=cam.listeners.indexOf(redraw);if(i>=0)cam.listeners.splice(i,1);}route.destroy();};
+    }});
     let dialog=null,last=null,pending=0;
     function show(run,world,{protectedNow,missingManual}){
       if(dialog?.isConnected||typeof document.createElement!=="function")return false;
@@ -2817,7 +2912,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
         const text=add("p",START_TIPS);text.style.cssText="font-weight:700;margin:0 0 10px;";
         add("p","Hãy đi tìm Dẫn Khí Quyết, hoặc đến sơn môn gần nhất xin làm tạp dịch để được truyền miễn phí.").style.margin="0 0 14px";
         const near=nearestSect(run,world);
-        if(near){const p=add("p","Tông môn gần nhất: "+near);p.style.cssText="font-size:.86em;margin:0 0 15px;color:#634729;";}
+        if(near){const p=add("p",near.length>0?"Tông môn gần nhất: "+near.name+". Theo đường nét đứt trên bản đồ.":"Ngươi đang ở "+near.name+". Hãy xin làm tạp dịch để nhận Dẫn Khí Quyết.");p.style.cssText="font-size:.86em;margin:0 0 15px;color:#634729;";}
       }
       const close=add("button","Đã hiểu");close.type="button";close.className="nut-chinh";close.style.cssText="display:block;margin:0 auto;min-height:44px;min-width:110px;font-size:18px";
       close.addEventListener("click",()=>el.close());
@@ -2827,6 +2922,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       dialog=el;return true;
     }
     return ()=>{
+      installGuide();
       const game=tt.game,act=game?.act,native=game?.beQuan,canDo=game?.canDo,why=game?.cantDoReason;
       if(typeof act==="function")game.act=function(fn,...args){
         if(typeof fn!=="function")return act.call(this,fn,...args);
@@ -3082,13 +3178,113 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
   const VKT_DROP_MATS=new Set(["nguyen_lieu","yeu_tai","linh_duoc","dac_san"]);
   const VKT_DROP_STACKABLE=new Set([...VKT_DROP_MATS,"dan_duoc","phu_luc","tran_van","khac"]);
   const vktDropGrade=(upper,roll)=>(VKT_DROP_TABLES[upper?"upper":"mortal"].find(([,end])=>roll<end)?.[0]??7);
+  // Longevity occupies a separate roll. It never enters grade substitution or
+  // modifies existing stacks, crafting, gifts, shops, or ordinary healing.
+  const VKT_LONGEVITY_CHANCE=0.00025;
+  const VKT_LONGEVITY_WILD=new Set(["tu_dia","son_lam","rung","rung_ram","rung_cay","cam_dia"]);
+  const vktLongevityVoidByEngine=new WeakMap();
+  function vktIsLongevityPill(row){
+    return row?.loai==="dan_duoc"&&Array.isArray(row.dung)&&row.dung.some(e=>Number(e?.tho_nguyen)>0);
+  }
+  function vktLongevityRow(ctx,id){
+    const items=ctx?.content?.items;
+    return typeof id==="string"?(items?.get(id)??items?.get(id.split("~")[0])):undefined;
+  }
+  function vktLongevityTerrain(ctx,tt,danger){
+    const w=ctx?.world,r=ctx?.run,at=[ctx?.enc?.slot,ctx?.noi,r?.viTri].find(x=>x&&w?.hasSlot?.(x));
+    if(!r||!at||r.ketThuc||ctx.readOnly)return false;
+    const slot=w.slot(at),info=w.info?.(at);
+    if(!slot||slot.ngoaiHai||w.haven?.(at)||slot.haven)return false;
+    if(vktLongevityVoidByEngine.get(tt)?.(r,w,at))return true;
+    const terrain=[info?.diaHinh,slot?.dia_hinh,info?.diaDanh?.loai].flat();
+    return terrain.some(t=>VKT_LONGEVITY_WILD.has(t))||vktBeastTerrain(ctx,at,danger)==="wild";
+  }
+  function vktLongevityWorldGrade(ctx,row){
+    const upper=isUpperMap(ctx.run?.banDo??ctx.world?.id);
+    const g=Number(row?.pham_cap);
+    return Number.isInteger(g)&&g>0&&g<=(upper?7:6)&&!row?.bat_diet&&!row?.tag?.includes("bat_diet");
+  }
+  function installLongevityDrops(tt,mod){
+    const danger=tt.core["encounter/do_hiem"]??coreWith(tt,"doChenh");
+    const busy=new WeakSet(),letting=new WeakSet(),catalogue=new WeakMap();
+    let award=null;
+    const eligible=ctx=>vktLongevityTerrain(ctx,tt,danger);
+    const won=ctx=>{
+      if(!eligible(ctx))return false;
+      const rng=ctx.rngFor?.(MOD+":dan-tang-tho");
+      return typeof rng?.next==="function"&&rng.next()<VKT_LONGEVITY_CHANCE;
+    };
+    const regular=(ctx,row)=>vktIsLongevityPill(row)&&vktLongevityWorldGrade(ctx,row);
+    function awardBatch(ctx){
+      if(!award||!ctx?.content?.items||ctx.enc?.hang||!won(ctx))return;
+      const items=ctx.content.items,old=catalogue.get(items);
+      let all=old?.size===items.size?old.rows:null;
+      if(!all){
+        all=[...Map.prototype.values.call(items)].filter(r=>vktIsLongevityPill(r)&&r.id&&!r.id.includes("~"));
+        catalogue.set(items,{size:items.size,rows:all});
+      }
+      const available=all.filter(row=>regular(ctx,row)&&(!isUpperMap(ctx.run?.banDo??ctx.world?.id)||Number(row.pham_cap)>=5));
+      if(!available.length)return;
+      const rng=ctx.rngFor(MOD+":dan-tang-tho-loai");
+      const i=Math.max(0,Math.min(available.length-1,Math.floor((rng?.next?.()??0)*available.length)));
+      letting.add(ctx);
+      try{award(available[i].id,ctx);}finally{letting.delete(ctx);}
+    }
+    function batch(orig,ctx,args){
+      if(!ctx?.run||busy.has(ctx)||ctx.readOnly||ctx.enc?.hang)return orig(ctx,...args);
+      busy.add(ctx);
+      try{
+        const result=orig(ctx,...args);
+        const before={loot:ctx.lootTally,enemy:ctx.enemyDrop};
+        // Use the normal add_item route but keep the return tally consistent.
+        if(result?.items&&result?.kinds)ctx.lootTally=result;
+        ctx.enemyDrop=true;
+        try{awardBatch(ctx);}finally{ctx.lootTally=before.loot;ctx.enemyDrop=before.enemy;}
+        return result;
+      }finally{busy.delete(ctx);}
+    }
+    try{mod.patch("core/combat/loot","grantFightLoot",orig=>function(ctx,...args){
+      // A fleeing enemy's half-reward path remains a real loot opportunity.
+      return batch((c,...a)=>orig.call(this,c,...a),ctx,args);
+    });}catch(e){console.warn("Đan tăng thọ: không móc được chiến lợi phẩm",e);}
+    return ()=>{
+      const fx=tt.core["kernel/effects"],reg=fx?.registry??fx?.__modPrivate?.registry;
+      const arg=fx?.itemArg??fx?.__modPrivate?.itemArg,add=reg?.get?.("add_item");
+      if(typeof add!=="function"||typeof arg!=="function")return;
+      // Use the final registered implementation when granting, so ordinary
+      // inventory correctness/log changes stay in force.
+      award=(id,ctx)=>reg.get("add_item")({id,so:1},ctx);
+      reg.set("add_item",function(value,ctx,...rest){
+        if(!ctx?.run||ctx.readOnly||ctx.enc?.hang||letting.has(ctx))return add.call(this,value,ctx,...rest);
+        const {id}=arg(ctx,value),row=vktLongevityRow(ctx,id);
+        if(!vktIsLongevityPill(row))return add.call(this,value,ctx,...rest);
+        if(busy.has(ctx)||!regular(ctx,row)||!won(ctx))return;
+        return add.call(this,{id,so:1},ctx,...rest);
+      });
+      const rare=reg.get("roi_quy");
+      if(typeof rare==="function")reg.set("roi_quy",function(value,ctx,...rest){
+        if(!ctx?.run||ctx.readOnly||ctx.enc?.hang)return rare.call(this,value,ctx,...rest);
+        const {id}=arg(ctx,value),row=vktLongevityRow(ctx,id);
+        if(!vktIsLongevityPill(row))return rare.call(this,value,ctx,...rest);
+        // The native handler narrates success before granting and applies its
+        // own chance/luck. Roll exactly once here instead, before any message.
+        if(busy.has(ctx)||!regular(ctx,row)||!won(ctx))return;
+        letting.add(ctx);
+        try{return award(id,ctx);}finally{letting.delete(ctx);}
+      });
+      const table=reg.get("roi_bang");
+      if(typeof table==="function")reg.set("roi_bang",function(value,ctx,...rest){
+        return batch(c=>table.call(this,value,c,...rest),ctx,[]);
+      });
+    };
+  }
   function installRealmLoot(tt,mod){
-    const indexed=new WeakMap(),passed=new WeakSet();
+    const indexed=new WeakMap();
     const protectedDrop=row=>[HEAVEN_GIFT,HH_MONEY,HH_SHARD,START_MANUAL].includes(row?.id)||
       quynhItems.has(row?.id)||row?.id?.startsWith("item."+MOD+"_tan_quyen_")||
       row?.id?.startsWith(PHAM_PILL_PREFIX)||row?.id?.startsWith(PHAM_PILL_BOOK_PREFIX)||
       row?.theo_kiep||row?.bat_diet||row?.tag?.some(k=>VKT_DROP_SPECIAL.has(k));
-    const ordinary=row=>row&&VKT_DROP_TYPES.has(row.loai)&&!protectedDrop(row)&&
+    const ordinary=row=>row&&VKT_DROP_TYPES.has(row.loai)&&!vktIsLongevityPill(row)&&!protectedDrop(row)&&
       Number.isInteger(row.pham_cap)&&row.pham_cap>=1&&row.gia>0;
     function catalogue(items){
       const old=indexed.get(items);
@@ -3124,29 +3320,28 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       const same=list.filter(x=>x.he?.some?.(k=>row.he?.includes?.(k))),picks=same.length?same:list;
       return picks[Math.min(picks.length-1,Math.floor(rng.next()*picks.length))]?.id??id;
     }
-    const hooks=tt.core["kernel/modHooks"]??coreWith(tt,"runItemGain");
-    const filter=(ctx,{id,source,so})=>{
-      if(source!=="loot"||passed.has(ctx))return;
-      const next=choose(ctx,id,so);
-      if(next===null)return [];
-      if(next!==id&&ctx.content?.items?.has(next))return next;
-    };
-    if(typeof hooks?.addItemGainHook==="function")hooks.addItemGainHook(filter);
-    else mod.addItemGainHook?.((ctx,args)=>{
-      const next=filter(ctx,args);
-      if(typeof next==="string")return next;
-    });
+    // Change a randomized reward before the game names it and puts it in the bag.
+    // Named quest, scene and inventory transfers must keep their original item IDs.
     return ()=>{
       const n=tt.core["kernel/effects"],reg=n?.registry??n?.__modPrivate?.registry,arg=n?.itemArg??n?.__modPrivate?.itemArg;
       const native=reg?.get?.("add_item");
       if(typeof native!=="function"||typeof arg!=="function")return;
+      const rare=reg.get("roi_quy");
+      if(typeof rare==="function")reg.set("roi_quy",function(value,ctx,effect,...rest){
+        // The native rare preface may mention the pre-roll item by name.
+        // Keep the normal receipt (or full-bag notice), which names what actually arrives.
+        if(ctx&&!ctx.enc?.hang&&(ctx.lootTally||ctx.enemyDrop)&&effect?.loi&&
+            ordinary(ctx.content?.items?.get(arg(ctx,value)?.id))){
+          const {loi:_oldName,...withoutPreface}=effect;
+          return rare.call(this,value,ctx,withoutPreface,...rest);
+        }
+        return rare.call(this,value,ctx,effect,...rest);
+      });
       reg.set("add_item",function(value,ctx,...rest){
         if(!ctx||ctx.enc?.hang||!ctx.lootTally&&!ctx.enemyDrop)return native.call(this,value,ctx,...rest);
         const {id,so}=arg(ctx,value),next=choose(ctx,id,so);
         if(next===null)return;
-        passed.add(ctx);
-        try{return native.call(this,next===id?value:{id:next,so},ctx,...rest);}
-        finally{passed.delete(ctx);}
+        return native.call(this,next===id?value:{id:next,so},ctx,...rest);
       });
     };
   }
@@ -3288,11 +3483,15 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
   // Scope this policy to a real Pham Gioi run; keep native item rows resolvable
   // internally so existing saves and scripted references remain readable.
   const phamRelicRealm=({run,world}={})=>!!run?.nhanVat&&!!(run.banDo??world?.id)&&!isUpperMap(run.banDo??world?.id);
-  function phamRelicDenied(c,id){
+  function phamRelicDenied(c,id,keepOwnedLongevity=false){
     if(!phamRelicRealm(c)||typeof id!=="string"||!id.startsWith("item."))return false;
     const m=c.content?.items;
     if(!(m instanceof Map))return false;
     const row=Map.prototype.get.call(m,id)??Map.prototype.get.call(m,id.split("~")[0]);
+    if(keepOwnedLongevity&&vktIsLongevityPill(row)){
+      const n=c.run.nhanVat,owned=count(n.tuiDo?.[id])+count(n.choCat?.[id])+count(n.tuiDo?.[row.id])+count(n.choCat?.[row.id]);
+      if(owned>0)return false;
+    }
     return !!row&&(Number(row.pham_cap)>=7||row.bat_diet===true||row.tag?.includes("bat_diet")===true);
   }
   function prunePhamRelics(c,apply=false){
@@ -3300,7 +3499,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
     if(!phamRelicRealm(c)||r.ketThuc||r.tran||c.readOnly)return 0;
     let touched=0;
     const remove=(obj,k)=>{touched++;if(apply)delete obj[k];};
-    const bag=obj=>{for(const id of Object.keys(obj??{}))if(denied(id))remove(obj,id);};
+    const bag=obj=>{for(const id of Object.keys(obj??{}))if(denied(id)&&!(count(obj[id])>0&&vktIsLongevityPill(vktLongevityRow(c,id))))remove(obj,id);};
     const list=(obj,k,check)=>{
       const a=obj?.[k];if(!Array.isArray(a)||!a.some(check))return;
       touched++;if(apply)obj[k]=a.filter(x=>!check(x));
@@ -3312,7 +3511,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
     if(denied(n.natal?.item)||Number(n.natal?.grade)>=7)remove(n,"natal");
     for(const [slot,id] of Object.entries(n.trangBi??{}))if(denied(id))remove(n.trangBi,slot);
     list(n,"lockedItems",denied);list(n.kinhMach,"manh",x=>denied(x?.item));
-    bag(r.active?.loot?.vat);bag(r.active?.hang?.vat);
+    for(const o of [r.active?.loot?.vat,r.active?.hang?.vat])for(const id of Object.keys(o??{}))if(denied(id))remove(o,id);
     if(Array.isArray(r.orders)){
       const deniedOrders=r.orders.filter(o=>denied(o?.itemId));
       if(deniedOrders.length){
@@ -3345,7 +3544,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
         map.keys=function*(){const a=c();for(const k of keys.call(this))if(!hide(k,get.call(this,k),a))yield k;};
         map.forEach=function(cb,thisArg){const a=c();return each.call(this,(v,k)=>{if(!hide(k,v,a))cb.call(thisArg,v,k,this);});};
       };
-      wraps(items,(id,_row,a)=>denied(id,a));
+      wraps(items,(id,_row,a)=>phamRelicDenied(a,id,true));
       wraps(recipes,(_id,row,a)=>denied(row?.ra,a)||denied(row?.ra_cuc,a));
       const recipeDenied=(v,a)=>denied(v?.ra,a)||denied(v?.ra_cuc,a);
       if(recipes instanceof Map){
@@ -3372,7 +3571,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       for(const name of ["useItem","datManh","deoTrangBi","shopOrder","auctionConsign","towerUsePill"]){
         const fn=g[name];if(typeof fn!=="function")continue;
         g[name]=function(arg,...args){
-          if(denied(name==="datManh"?arg?.item:arg)){vktToast(mod.ui,note);return;}
+          if(phamRelicDenied(c(),name==="datManh"?arg?.item:arg,name==="useItem"||name==="towerUsePill")){vktToast(mod.ui,note);return;}
           return fn.call(this,arg,...args);
         };
       }
@@ -4573,14 +4772,63 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
   const DOSE_CATEGORIES=new Set(["dan_duoc","linh_duoc","yeu_tai","nguyen_lieu","dac_san"]);
   const DOSE_NUMBERS=new Set(["thuong_the","heal","injury","tu_vi","tho_nguyen","tam_ma","dao_tam","khi_van","toc_do_tu_luyen"]);
   const DOSE_SPECIAL=new Set(["unlock_cell","recolor_cell","heal_cell","heal_breakthrough_scar","duong_pham"]);
-  const DOSE_NOTICE="Đã mang đủ 3 viên hồi phục cho trận này.";
+  const DOSE_NOTICE="Đã dùng đủ 3 viên hồi phục trong trận này.";
+  const RECOVERY_NEAR_FULL="Bạn đã gần lành lặn, không thể dùng đan dược này nữa.";
+  const RECOVERY_WINDOW="Trong 5 năm chỉ được dùng tối đa 3 viên đan hồi phục ngoài giao tranh.";
+  const RECOVERY_ONLY="Trong giao tranh chỉ dùng được đan hồi phục.";
+  const RECOVERY_HIGH_FIRST="Hãy dùng đan hồi phục phẩm cao hơn trước.";
+  const HEAL_STAGES=[0,.5,1,2]; // Thời gian hồi tự nhiên theo bậc thương thế của game gốc.
+  const recoveryPower=(item,list=item?.dung)=>item?.loai==="dan_duoc"&&!exemptDemonCore(item)&&Array.isArray(list)?
+    list.reduce((sum,e)=>sum+Math.max(0,Number(e?.heal)||0),0):0;
+  function recoveryTimes(run){
+    const row=run?.modData?.[MOD]?.recoveryWindow;
+    if(!run||!Number.isFinite(run.nam)||row?.life!==doseKey(run)||!Array.isArray(row.years))return [];
+    return row.years.filter(year=>Number.isFinite(year)&&year<=run.nam&&run.nam-year<5).slice(-3);
+  }
+  function recoveryBlock(run,character,item){
+    const strength=recoveryPower(item);
+    if(strength<=0)return;
+    const wounds=Number(character?.thuongThe)||0;
+    const fraction=Math.min(1,Math.max(0,Number(character?.lanhThuong)||0)/(HEAL_STAGES[wounds]||1));
+    if(wounds-fraction+1e-8<strength)return RECOVERY_NEAR_FULL;
+    if(recoveryTimes(run).length>=3)return RECOVERY_WINDOW;
+  }
+  function recordRecovery(run){
+    if(!Number.isFinite(run?.nam))return;
+    const data=(run.modData??={})[MOD]??={};
+    data.recoveryWindow={life:doseKey(run),years:[...recoveryTimes(run),run.nam]};
+  }
   const exemptDemonCore=item=>/^item\.(?:yeu_dan_|canh_gioi_hau_hoa_than_pham_yeu_dan_)\d+$/u.test(item?.id??"")||
     item?.tag?.includes?.("yeu_dan")===true;
-  const isBattleRecovery=item=>!exemptDemonCore(item)&&!!item?.tran&&
+  const isBattleRecovery=item=>item?.loai==="dan_duoc"&&!exemptDemonCore(item)&&!!item?.tran&&
+    !["bao_phat","thuong_the","chieu","khong_che","bo_chay"].some(k=>!!item.tran[k])&&
     (Number(item.tran.khi_huyet)>0||Number(item.tran.linh_luc)>0);
+  const managedDoseKey=(item,key)=>key!=="heal"||recoveryPower(item)<=0;
+  function higherRecoveryAvailable(fight,item,items,estimate){
+    const fighter=fight?.ta, grade=Number(item.pham_cap)||1;
+    if(!fighter||!items)return false;
+    const gains=row=>{
+      if(typeof estimate==="function"){
+        const value=estimate(fighter,row);
+        return [value?.khiHuyet>0,value?.linhLuc>0];
+      }
+      return [
+        fighter.khiHuyet<fighter.khiHuyetToiDa&&Number(row.tran?.khi_huyet)>0,
+        fighter.linhLuc<fighter.linhLucToiDa&&Number(row.tran?.linh_luc)>0
+      ];
+    };
+    const current=gains(item);
+    return Object.entries(fighter.tui??{}).some(([id,n])=>{
+      if(!(n>0)||id===item.id)return false;
+      const row=items.get(id);
+      if(!isBattleRecovery(row)||(Number(row.pham_cap)||1)<=grade)return false;
+      const next=gains(row);
+      return next.some(Boolean)&&current.every((useful,i)=>!useful||next[i]);
+    });
+  }
   function doseManaged(item,list=item?.dung){
     return DOSE_CATEGORIES.has(item?.loai)&&!exemptDemonCore(item)&&Array.isArray(list)&&
-      list.some(effect=>effect&&Object.keys(effect).some(k=>DOSE_NUMBERS.has(k)||DOSE_SPECIAL.has(k)||["stat","tu_luyen","pha_binh_canh"].includes(k)));
+      list.some(effect=>effect&&Object.keys(effect).some(k=>managedDoseKey(item,k)&&(DOSE_NUMBERS.has(k)||DOSE_SPECIAL.has(k)||["stat","tu_luyen","pha_binh_canh"].includes(k))));
   }
   const doseRate=used=>used<3?1:used<5?.4:0;
   const doseKey=run=>JSON.stringify([run.kiep,run.seed]);
@@ -4622,22 +4870,55 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       try{mod.patch(path,name,wrap);return true;}catch(e){console.warn("Giới hạn đan:",path,name,e);return false;}
     };
     const effects="core/kernel/effects", combat="core/combat/actions";
-    const active=new WeakMap(), autoRuns=new WeakMap();
+    const active=new WeakMap(), autoRuns=new WeakMap(), recoveryRuns=new WeakMap();
+    const runFor=character=>{
+      if(!character||typeof character!=="object")return;
+      const local=recoveryRuns.get(character);
+      if(local)return local;
+      const ready=tt.phase==="ready"?tt.state().run:null;
+      return ready?.nhanVat===character?ready:undefined;
+    };
+    for(const name of ["useItem","useItems"])patch(effects,name,orig=>function(ctx,...args){
+      const character=ctx?.run?.nhanVat;
+      if(!character)return orig.call(this,ctx,...args);
+      const previous=recoveryRuns.get(character);
+      recoveryRuns.set(character,ctx.run);
+      try{return orig.call(this,ctx,...args);}
+      finally{if(previous)recoveryRuns.set(character,previous);else recoveryRuns.delete(character);}
+    });
+    patch(effects,"healTooWeak",orig=>function(character,item,...args){
+      return recoveryPower(item)>0?false:orig.call(this,character,item,...args);
+    });
     const use=patch(effects,"applyUseEffects",orig=>function(ctx,item,list,...args){
-      if(!ctx?.run||!doseManaged(item,list))return orig.call(this,ctx,item,list,...args);
-      const n=doseCount(ctx.run,item.id),rate=doseRate(n);
-      if(!rate){
-        if(!ctx.readOnly&&tt.phase==="ready")vktToast(tt.ui,"Đã dùng đủ 5 lần: "+item.ten+" không còn tác dụng trong kiếp này.");
-        return;
+      if(!ctx?.run)return orig.call(this,ctx,item,list,...args);
+      const recovering=recoveryPower(item,list)>0, managed=doseManaged(item,list);
+      const character=ctx.run.nhanVat;
+      if(!recovering&&!managed)return orig.call(this,ctx,item,list,...args);
+      // useItem checks before subtracting from inventory. Only direct healing participates in this window.
+      if(recovering&&recoveryBlock(ctx.run,character,item))return;
+      const n=managed?doseCount(ctx.run,item.id):0,rate=doseRate(n);
+      if(managed&&!rate){
+        if(!ctx.readOnly&&tt.phase==="ready")vktToast(tt.ui,"Đã dùng đủ 5 lần: phần tăng chỉ số của "+item.ten+" không còn tác dụng trong kiếp này.");
+        if(!recovering)return;
       }
       const prev=active.get(ctx);
       active.set(ctx,item.id);
-      // Record before effect so another use nested in meditation sees the correct count.
-      if(!ctx.readOnly)recordDose(ctx.run,item.id,n);
+      if(managed&&rate&&!ctx.readOnly)recordDose(ctx.run,item.id,n);
       const roll=chance=>ctx.rngFor?.("tam_gioi_duoc_khang:"+item.id+":"+n)?.chance?.(chance)===true;
+      const oldWounds=Number(character?.thuongThe)||0, oldHealing=Number(character?.lanhThuong)||0;
       try{
-        const scaled=list.map(e=>scaleDoseEffect(e,rate,roll)).filter(Boolean);
-        return orig.call(this,ctx,{...item,bo_qua_duoc_khang:true},scaled,...args);
+        const scaled=list.map(e=>{
+          if(!recovering||typeof e?.heal!=="number")return scaleDoseEffect(e,rate,roll);
+          const {heal,...rest}=e, other=scaleDoseEffect(rest,rate,roll);
+          return {...other,heal};
+        }).filter(Boolean);
+        const result=orig.call(this,ctx,{...item,bo_qua_duoc_khang:true},scaled,...args);
+        if(recovering&&(Number(character?.thuongThe)||0)<oldWounds){
+          if(character.thuongThe===0)delete character.lanhThuong;
+          else if(oldHealing>0)character.lanhThuong=oldHealing*(HEAL_STAGES[character.thuongThe]||0)/(HEAL_STAGES[oldWounds]||1);
+          if(!ctx.readOnly)recordRecovery(ctx.run);
+        }
+        return result;
       }finally{
         if(prev!==undefined)active.set(ctx,prev);else active.delete(ctx);
       }
@@ -4647,7 +4928,8 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
         return active.has(ctx)?value:orig.call(this,ctx,value,...args);
       });
       patch(effects,"itemUseBlockReason",orig=>function(character,item,...args){
-        return orig.call(this,character,doseManaged(item)?{...item,bo_qua_duoc_khang:true}:item,...args);
+        const blocked=recoveryBlock(runFor(character),character,item);
+        return blocked??orig.call(this,character,doseManaged(item)||recoveryPower(item)>0?{...item,bo_qua_duoc_khang:true}:item,...args);
       });
       patch(effects,"addTuViAutoBreak",orig=>function(ctx,...args){
         const bag=ctx?.run?.nhanVat?.tuiDo;
@@ -4666,20 +4948,32 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       mod.modify("itemTooltip",({item,value})=>{
         if(tt.phase!=="ready"||!Array.isArray(value))return value;
         const run=tt.state().run,row=tt.game.env.content?.items?.get(item);
-        if(!run||!doseManaged(row))return value;
-        const used=doseCount(run,item), pct=Math.round(doseRate(used)*100);
-        return [...value,"Đã dùng trong kiếp này: "+used+"/5 · Lần tiếp theo: "+pct+"% tác dụng."];
+        if(!run)return value;
+        const lines=[];
+        if(recoveryPower(row)>0)lines.push("Đan hồi phục ngoài giao tranh: "+recoveryTimes(run).length+"/3 viên trong 5 năm.");
+        if(doseManaged(row)){
+          const used=doseCount(run,item), pct=Math.round(doseRate(used)*100);
+          lines.push("Đã dùng trong kiếp này: "+used+"/5 · Lần tiếp theo: "+pct+"% tác dụng"+(recoveryPower(row)>0?" phần tăng chỉ số.":"."));
+        }
+        return lines.length?[...value,...lines]:value;
       });
     }
+    // Recovery continues working at higher realms; this hook leaves all other item potency unchanged.
+    patch(combat,"heSoPhamPhu",orig=>function(item,...args){
+      return isBattleRecovery(item)?1:orig.call(this,item,...args);
+    });
     patch(combat,"chanDungDo",orig=>function(fight,item,...args){
       const blocked=orig.call(this,fight,item,...args);
-      if(blocked||!isBattleRecovery(item)||tt.phase!=="ready")return blocked;
+      if(blocked||tt.phase!=="ready")return blocked;
+      if(!isBattleRecovery(item))return RECOVERY_ONLY;
       const items=tt.game.env.content?.items;
       let used=0;
       for(const [id,n] of Object.entries(fight?.ta?.tieuHao??{})){
         if(Number.isFinite(n)&&n>0&&isBattleRecovery(id===item.id?item:items?.get(id)))used+=n;
       }
-      return used>=3?DOSE_NOTICE:blocked;
+      if(used>=3)return DOSE_NOTICE;
+      if(higherRecoveryAvailable(fight,item,items,paths[combat]?.estimatePillRestore))return RECOVERY_HIGH_FIRST;
+      return blocked;
     });
   }
   function installMeasuredRescues(mod){
@@ -6270,6 +6564,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       if(!route||!land(w,to)||!voidInLand(to.x,to.y,route.coast))return false;
       return voidRibbon(route,p,r.nam).some(branch=>voidInLand(to.x,to.y,voidBanks(branch,1.18)));
     }
+    vktLongevityVoidByEngine.set(tt,affects);
     function choose(r,w,p){
       const candidates=[];
       for(let i=0;i<2;i++){
@@ -13339,7 +13634,11 @@ _registerSubMod(1, {
         return { pills: 0, pets: {}, seenSects: [], lastYear: -1 };
       }
       function saveHhStore(st) {
-        try { localStorage.setItem(getHhStoreKey(), JSON.stringify(st)); } catch (_) {}
+        try {
+          const key=getHhStoreKey(), value=JSON.stringify(st);
+          localStorage.setItem(key,value);
+          return localStorage.getItem(key)===value;
+        } catch (_) { return false; }
       }
       function showHhToast(msg) {
         try {
@@ -13363,7 +13662,7 @@ _registerSubMod(1, {
       function checkHoaHinhDrops(inCombat, bodyText) {
         const run = getRunState(tt);
         if (!run) return;
-        const st = loadHhStore();
+        const st = loadHhStore(), before=st.pills;
         let changed = false;
 
         // 1) Diệt tông / Công phá sơn môn -> 65% rơi Hóa Hình Đan (mỗi sự kiện diệt tông chỉ roll 1 lần!)
@@ -13382,7 +13681,6 @@ _registerSubMod(1, {
               changed = true;
               if (Math.random() < 0.65) {
                 st.pills += 1;
-                showHhToast('✨ Diệt tông thu được [Hóa Hình Đan] ×1! (Hiện có: ' + st.pills + ')');
               }
             }
           }
@@ -13401,7 +13699,6 @@ _registerSubMod(1, {
             for (let y = 0; y < diff; y++) {
               if (Math.random() < 0.03) {
                 st.pills += 1;
-                showHhToast('✨ Cơ duyên xảo hợp! Nhặt được [Hóa Hình Đan] ×1 (Hiện có: ' + st.pills + ')');
                 break;
               }
             }
@@ -13413,12 +13710,16 @@ _registerSubMod(1, {
           if (Math.random() < 0.04) {
             st.pills += 1;
             changed = true;
-            showHhToast('✨ Chiến lợi phẩm hiếm! Thu được [Hóa Hình Đan] ×1 (Hiện có: ' + st.pills + ')');
           }
         }
         wasInCombatFlag = Boolean(inCombat);
 
-        if (changed) saveHhStore(st);
+        if(changed){
+          const saved=saveHhStore(st);
+          if(st.pills>before)showHhToast(saved?
+            'Hóa Hình Đan ×'+(st.pills-before)+' đã cất trong Ngự Linh (có '+st.pills+').':
+            'Chưa lưu được Hóa Hình Đan vào Ngự Linh.');
+        }
       }
 
       function syncNguLinhHoaHinhBar(inCombat, bodyText) {
@@ -13546,7 +13847,7 @@ _registerSubMod(1, {
               cur.pills -= 1;
               const defForm = defaultHoaHinhForArt(baseArt);
               cur.pets[petKey] = { formKey: defForm, active: true };
-              saveHhStore(cur);
+              if(!saveHhStore(cur)){showHhToast('Chưa lưu được Hóa Hình. Vui lòng thử lại.');return;}
               savePetLock(defForm, tier, petName);
               showHhToast(`✨ ${petName} đã phục dụng Hóa Hình Đan, thành công Hóa Hình!`);
               scheduleSync();
@@ -14049,6 +14350,7 @@ _registerSubMod(1, {
       const newbieProtection=installNewbieProtection(tt,mod);
       const phamRelicBan=installPhamRelicBan(tt,mod);
       const realmLoot=installRealmLoot(tt,mod);
+      const longevityDrops=installLongevityDrops(tt,mod);
       const aliases=VKT_ENABLE_ITEM_REWORK?installUpperItemNames(tt,mod,gate+1,ladder):()=>{};
       const atmosphere=installAtlasAtmosphere(tt,mod,gate+1);
       const settleFog=installLocalFog(tt,mod);
@@ -14241,8 +14543,9 @@ _registerSubMod(1, {
           setHongHoangBodyNames(tt.game.env.content);
           mood.ready();
           aliases();
-        realmLoot();
         phamRelicBan();
+        realmLoot();
+        longevityDrops();
         newbieProtection();
         itemDiscovery();
         mortalRetreatReady();
