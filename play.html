@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02615"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02616"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02615"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02616"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -247,12 +247,13 @@
 #pn-map-parchment .pn-map-right{right:0}
 </style>
 <style id="pn-ket-dan-film-style">
-.pn-ket-dan-film{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#171c17;color:#efe2c3;overflow:hidden}
+.pn-ket-dan-film{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#171c17;color:#efe2c3;overflow:hidden;pointer-events:auto!important}
 .pn-ket-dan-film[open]{display:grid;place-items:center}
 .pn-ket-dan-film::backdrop{background:#171c17}
-.pn-ket-dan-film video{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pn-ket-dan-film video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pn-ket-dan-sound{z-index:1;pointer-events:auto!important;position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));font:inherit;color:#f0e4c9;background:#1e291fc9;padding:.35rem .65rem;border:1px solid #b7a278;border-radius:.25rem;cursor:pointer}
 .pn-ket-dan-status{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:95%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem;margin:0;padding:.8rem 1rem;background:#1e291ff2;color:#eee1cb;border-radius:.3rem}
-.pn-ket-dan-status button{font:inherit;cursor:pointer;color:#1c342a;background:#eee5cb;padding:.4rem .7rem;border:1px solid #bfac84;border-radius:.2rem}
+.pn-ket-dan-status button{pointer-events:auto!important;font:inherit;cursor:pointer;color:#1c342a;background:#eee5cb;padding:.4rem .7rem;border:1px solid #bfac84;border-radius:.2rem}
 </style></head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->
