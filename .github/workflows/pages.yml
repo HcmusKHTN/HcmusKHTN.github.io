@@ -42,6 +42,8 @@ jobs:
             (cd "$RUNNER_TEMP" && sha256sum -c "$GITHUB_WORKSPACE/cinematics-assets.sha256")
             unzip -tq "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip"
             unzip -qo "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip" -d public/choi/media/canh-tien-cap/v1
+            sha256sum -c phi-thang-story.sha256
+            cp h-10-do-kiep-phi-thang-ngang.mp4 h-10-do-kiep-phi-thang-doc.mp4 public/choi/media/canh-tien-cap/v1/
             test "$(find public/choi/media/canh-tien-cap/v1 -name '*.mp4' | wc -l)" -eq 80
           fi
           sed -i "s/index-DM5DgIrd[.]js/index-DM5DgIrd.js?rev=${GITHUB_SHA}/g" public/choi.html public/choi/index.html
