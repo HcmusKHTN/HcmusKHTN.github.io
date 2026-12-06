@@ -1,0 +1,44 @@
+name: Publish Pham Nhan Tu Tien
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Assemble web client
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/choi
+          cat assets-part-{01..12}.bin > "$RUNNER_TEMP/game.zip"
+          unzip -tq "$RUNNER_TEMP/game.zip"
+          unzip -q "$RUNNER_TEMP/game.zip" -d public
+          cp home.html public/index.html
+          cp home.html public/doc-lo-home.html
+          cp play.html public/choi/index.html
+          cp play.html public/choi.html
+          cp tam-gioi.js public/core/canh-gioi/main.js
+          cp game-ui.js public/assets/index-DM5DgIrd.js
+          cp cap-nhat.js public/pham-nhan-updates.js
+          if test -d web; then cp -a web/. public/; fi
+          touch public/.nojekyll
+          printf '%s\n' "${GITHUB_SHA}" > public/build-id.txt
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: publish
