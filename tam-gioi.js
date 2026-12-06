@@ -4972,7 +4972,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       pixels[p]=221+32*shade+4*vapor;
       pixels[p+1]=218+32*shade+3*vapor;
       pixels[p+2]=207+39*shade+5*vapor;
-      pixels[p+3]=161+87*vapor;
+      pixels[p+3]=140+78*vapor;
     }
     let ready=false,lastLen=0;
     function redraw(circles,start){
@@ -4982,18 +4982,20 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
       if(!offset){reveal.fill(0);minX=0;minY=0;maxX=width;maxY=height;}
       for(const c of circles.slice(offset)){
         const [x,y,r]=c??[];if(!Number.isFinite(x+y+r)||r<=0)continue;
-        const edges=19+Math.min(31,r*.40);
-        const pad=r+edges+43,ax=Math.max(0,Math.floor((x-pad)/sx)),ay=Math.max(0,Math.floor((y-pad)/sy));
+        const pad=r+4,ax=Math.max(0,Math.floor((x-pad)/sx)),ay=Math.max(0,Math.floor((y-pad)/sy));
         const bx=Math.min(width,Math.ceil((x+pad)/sx)),by=Math.min(height,Math.ceil((y+pad)/sy));
         minX=Math.min(minX,ax);maxX=Math.max(maxX,bx);minY=Math.min(minY,ay);maxY=Math.max(maxY,by);
         for(let j=ay;j<by;j++)for(let i=ax;i<bx;i++){
           const k=j*width+i,dx=(i+.5)*sx-x,dy=(j+.5)*sy-y;
           const d0=Math.hypot(dx,dy);if(d0>=r)continue;
-          const deformation=smooth((d0-r*.32)/(r*.63));
-          const edgeWidth=Math.max(2,Math.min(17,r*.32));
-          const ripple=Math.max(-2,Math.min(3,(warpX[k]+warpY[k])*.10+tuft[k]*10));
-          const level=smooth((r-d0)/Math.max(2,edgeWidth+ripple*deformation));
-          if(level>reveal[k])reveal[k]=level;
+          // Fade across most of a reveal circle. One isolated discovery keeps a
+          // light veil; surrounding discoveries blend into one clearer opening.
+          const deformation=smooth((d0-r*.18)/(r*.72));
+          const ripple=Math.max(-r*.12,Math.min(r*.12,(warpX[k]+warpY[k])*.23+tuft[k]*23));
+          const edgeWidth=Math.max(3,r*.77+ripple*deformation);
+          const core=.70+Math.min(1,r/110)*.20;
+          const level=core*smooth((r-d0)/edgeWidth);
+          reveal[k]+=level*(1-reveal[k]);
         }
       }
       const w=maxX-minX,hh=maxY-minY;
@@ -5001,7 +5003,7 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
         const frame=ctx.createImageData(w,hh),a=frame.data;
         for(let j=0;j<hh;j++)for(let i=0;i<w;i++){
           const k=(minY+j)*width+minX+i,p=k*4,q=(j*w+i)*4;
-          const open=reveal[k],thin=(1-open)**1.20;
+          const open=reveal[k],thin=(1-open)**1.06;
           a[q]=pixels[p];a[q+1]=pixels[p+1];a[q+2]=pixels[p+2];
           a[q+3]=open>.985?0:Math.round(pixels[p+3]*thin);
         }
