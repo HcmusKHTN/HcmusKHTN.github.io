@@ -176,7 +176,38 @@
         document.addEventListener('cancel',e=>{if(e.target?.matches?.(selector))dismiss(e,e.target);},true);
       })();
     </script>
-</head>
+    <script>
+      // Old saves can still display already-recorded generic narration.
+      // Suppress only that transcript line; never edit the save or the choices.
+      (() => {
+        let queued = false;
+        const clean = () => {
+          queued = false;
+          for (const line of document.querySelectorAll("#hud .hud-encounter .thoai-narrate")) {
+            const wording = line.textContent.replace(/\s+/g, " ").trim();
+            if (/^Ngươi định .+\. Ngươi vẫn còn một nhịp để đổi ý trước khi làm việc này\.?$/iu.test(wording)) {
+              line.hidden = true;
+              line.style.setProperty("display", "none", "important");
+            } else if (line.hidden && line.style.getPropertyValue("display") === "none" && line.dataset.oldStoryFiller === "1") {
+              line.hidden = false;
+              line.style.removeProperty("display");
+              delete line.dataset.oldStoryFiller;
+            }
+            if (line.hidden && /^Ngươi định .+\. Ngươi vẫn còn một nhịp để đổi ý trước khi làm việc này\.?$/iu.test(wording))
+              line.dataset.oldStoryFiller = "1";
+          }
+        };
+        const schedule = () => {
+          if (!queued) { queued = true; requestAnimationFrame(clean); }
+        };
+        const start = () => {
+          new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+          schedule();
+        };
+        if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, {once:true});
+      })();
+    </script>
+  </head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->
     <style>
