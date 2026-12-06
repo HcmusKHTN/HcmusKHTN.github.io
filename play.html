@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02594"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02593"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02594"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -99,6 +99,60 @@
         color:var(--pn-ink)!important;border-color:var(--pn-line)!important;border-radius:15px;
       }
     </style>
+    <style id="pham-nhan-starter-notice-motion">
+      @keyframes pn-starter-arrive{
+        from{opacity:0;transform:translateY(10px) scale(.985)}
+        to{opacity:1;transform:translateY(0) scale(1)}
+      }
+      @keyframes pn-starter-depart{
+        from{opacity:1;transform:translateY(0) scale(1)}
+        to{opacity:0;transform:translateY(6px) scale(.99)}
+      }
+      @keyframes pn-starter-shade-in{from{opacity:0}to{opacity:1}}
+      @keyframes pn-starter-shade-out{from{opacity:1}to{opacity:0}}
+      dialog[data-vkt-start-manual][open]>.vkt-heaven-note{
+        animation:pn-starter-arrive .24s cubic-bezier(.2,.67,.32,1) both;
+      }
+      dialog[data-vkt-start-manual][open]::backdrop{animation:pn-starter-shade-in .24s ease-out both}
+      dialog[data-vkt-start-manual][open][data-pn-leaving]>.vkt-heaven-note{
+        animation:pn-starter-depart .18s ease-in both;
+      }
+      dialog[data-vkt-start-manual][open][data-pn-leaving]::backdrop{
+        animation:pn-starter-shade-out .18s ease-in both;
+      }
+      dialog[data-vkt-start-manual][data-pn-leaving]>.vkt-heaven-note{pointer-events:none}
+      @media(prefers-reduced-motion:reduce){
+        dialog[data-vkt-start-manual][open]>.vkt-heaven-note,
+        dialog[data-vkt-start-manual][open]::backdrop{animation:none!important}
+      }
+    </style>
+    <script>
+      // Let the existing close listener do its normal cleanup after fading out.
+      (() => {
+        const selector='dialog[data-vkt-start-manual][open]';
+        function dismiss(e,dialog){
+          if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+          const note=dialog.querySelector(':scope > .vkt-heaven-note');
+          if(!note)return;
+          e.preventDefault();e.stopImmediatePropagation();
+          if(dialog.hasAttribute('data-pn-leaving'))return;
+          dialog.setAttribute('data-pn-leaving','');
+          let timer;
+          const end=()=>{
+            clearTimeout(timer);note.removeEventListener('animationend',ended);
+            if(dialog.isConnected&&dialog.open)dialog.close();
+          };
+          const ended=event=>{if(event.target===note&&event.animationName==='pn-starter-depart')end();};
+          note.addEventListener('animationend',ended);timer=setTimeout(end,240);
+        }
+        document.addEventListener('click',e=>{
+          const button=e.target?.closest?.('button.nut-chinh');
+          const dialog=button?.closest(selector);
+          if(dialog&&button.parentElement?.matches('.vkt-heaven-note'))dismiss(e,dialog);
+        },true);
+        document.addEventListener('cancel',e=>{if(e.target?.matches?.(selector))dismiss(e,e.target);},true);
+      })();
+    </script>
 </head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->

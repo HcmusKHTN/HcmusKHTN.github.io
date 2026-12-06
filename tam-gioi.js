@@ -4437,20 +4437,33 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
           }
         }else marker?.remove();
         for(const button of document.querySelectorAll(".bnv-tan-cong, .mo-dau-nut")){
-          const prev=replaced.get(button), text=prev?.text??button.textContent.trim();
-          const blockedQi=!!r&&!r.ketThuc&&!vktRenounceRealmOK(r);
-          const banRenounce=(sealed||blockedQi)&&!testing(r)&&text==="Tán công";
-          if(banRenounce){
-            if(!prev)replaced.set(button,{text,disabled:button.disabled,title:button.title});
-            const label=sealed?DAO_LABEL:"Tán công";
-            if(button.textContent!==label)button.textContent=label;
-            button.disabled=true;
-            button.title=sealed?"Không thể tán công trong kiếp đã nhận pháp khí.":vktRenounceNeedsQi;
-          }else if(prev){
-            if(button.textContent!==prev.text)button.textContent=prev.text;
-            button.disabled=prev.disabled;button.title=prev.title;
+          if(!button.matches(".bnv-tan-cong")&&button.textContent.trim()!=="Tán công")continue;
+          const previous=replaced.get(button);
+          const work=tt.core?.["core/kernel/busy"];
+          let busy=false;
+          try{busy=!!r&&typeof work?.isBusy==="function"&&work.isBusy(r);}catch(_){}
+          const basic=testing(r)?"":sealed?"Kiếp này đã nhận pháp khí của Thiên Đạo, không thể tán công.":r&&!vktRenounceRealmOK(r)?vktRenounceNeedsQi:"";
+          const locked=!!(s.saveLock||g.locked||r?.ketThuc);
+          if(basic){
+            if(!previous)replaced.set(button,true);
+            if(!button.disabled)button.disabled=true;
+          }else if(previous){
+            // The native disabled prop may not rerender if its computed value
+            // stayed false throughout the realm change. Restore current state.
+            button.disabled=busy||locked;
             replaced.delete(button);
           }
+          if(!button.matches(".bnv-tan-cong"))continue;
+          let why=button.nextElementSibling;
+          if(!why?.matches("[data-vkt-renounce-hint]")){
+            why=document.createElement("small");why.id="vkt-renounce-hint";why.className="hud-phu";
+            why.dataset.vktRenounceHint="";why.setAttribute("role","note");
+            why.style.cssText="display:block;font-size:.9em;line-height:1.44;margin-top:5px;padding:3px 1px";
+            button.insertAdjacentElement("afterend",why);
+          }
+          if(button.getAttribute("aria-describedby")!==why.id)button.setAttribute("aria-describedby",why.id);
+          const detail=basic||(button.disabled?(busy?"Đang có việc hoặc giao tranh. Hoàn tất rồi hãy tán công.":"Tạm khóa. Hãy chờ thao tác hiện tại kết thúc."):"Tự phế tu vi để kết thúc kiếp này. Game sẽ hỏi lại trước khi thực hiện.");
+          if(why.textContent!==detail)why.textContent=detail;
         }
       };
       const paint=()=>{if(!refuseLabelTime)refuseLabelTime=requestAnimationFrame(()=>{refuseLabelTime=0;bind();});};
@@ -6907,6 +6920,35 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
   }
   const VKT_PAINTED={snow_gate:"tranh-gac-cong",palace_seal:"tranh-ngoc-ti",secret_ruins:"tranh-tu-dia"};
   const vktStoryUrl=view=>VKT_PAINTED[view]?"/img/canh/truyen/"+VKT_PAINTED[view]+".jpg":"/img/canh/nen/"+view+".webp";
+  function installExpandedPlaybackSpeeds(tt,mod){
+    const module="hud/fx/CombatFx";
+    let bound=false,scheduled=false;
+    const expand=()=>{
+      if(bound)return true;
+      try{
+        const hook=globalThis.__tuTienPatch?.[module],index=typeof hook?.[0]==="string"?hook[0].split(",").indexOf("COMBAT_SPEEDS"):-1;
+        const values=tt.core?.[module]?.COMBAT_SPEEDS??(index>=0?hook[1]()?.[index]:null);
+        if(!Array.isArray(values)||Object.isFrozen(values)||!values.includes(1))return false;
+        values.splice(0,values.length,1,2,3,4,5,6,7,8,9,10);
+        bound=true;return true;
+      }catch(_){return false;}
+    };
+    expand();
+    return ()=>{
+      if(!expand())mod.log("Chưa tìm thấy bộ phát trận tương thích với tốc độ ×1–×10.");
+      if(typeof document==="undefined"||typeof MutationObserver!=="function")return;
+      const update=()=>{
+        scheduled=false;if(!expand())return;
+        for(const n of document.querySelectorAll(".combat-automation .combat-automation-nut>button:first-child")){
+          const tip="Tốc độ phát trận ×1 đến ×10 · Bấm để đổi mức";
+          if(n.title!==tip)n.title=tip;
+        }
+      };
+      const wake=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(update);}};
+      new MutationObserver(wake).observe(document.body,{childList:true,subtree:true});
+      tt.subscribe?.(wake);wake();
+    };
+  }
   function installStoriesEverywhere(tt,mod){
     let lastSceneKey="",lastIllustration="";
     const nativeArt=()=>tt.phase==="ready"?tt.state().run?.active:null;
@@ -15648,6 +15690,7 @@ _registerSubMod(1, {
       const bonesReady=installBones(tt,mod);
       const mood=installBattleMind(tt,mod);
       installTenfoldVenues(tt,mod);
+      const playbackReady=installExpandedPlaybackSpeeds(tt,mod);
       const storyReady=installStoriesEverywhere(tt,mod);
       const imperialReady=installImperialCourt(tt,mod);
       const startingEra=installStartingEra(tt,mod);
@@ -15886,7 +15929,7 @@ _registerSubMod(1, {
           // startup hook must not prevent the breakthrough listener.
           startingEra();
           imperialReady?.();
-          storyReady?.();
+          playbackReady?.();          storyReady?.();
           secretPillReady?.();
           const settlement=ladder.findIndex(x=>x.id==="ket_dan");
           installCutscene(tt,settlement,ladder.findIndex(x=>x.id==="truc_co"));
