@@ -6919,6 +6919,15 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     }
     if(Object.keys(patch).length)mod.patchContent(patch);
   }
+  function storyType(row){
+    const id=row.id??"";
+    if(/trieu|chien_su|canh_cong|hoang_thanh|bao_ve|_ct_/u.test(id))return "siege";
+    if(/treo_thuong|nhiem_vu|tong_vu|quan_ly|_tv_/u.test(id))return "mission";
+    if(/bi_canh|di_tich|co_mo|tang_bao|co_quan|truyen_thua|_bcam_/u.test(id))return "ruin";
+    if(/mua|ban_hang|thuong_hoi|giao_dich/u.test(id))return "trade";
+    if(row.kind==="chien_dau"||/hoang_da|yeu_thu|ma_than|may_rung|_hd_/u.test(id))return "wild";
+    return "people";
+  }
   const VKT_STORY_IMAGES={
     siege:["quan_ai","kinh_do","thanh"],
     wild:["hoang_da","rung","nui"],
@@ -9237,6 +9246,146 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       e.preventDefault();e.stopImmediatePropagation();carry.click();
     },true);
   }
+  const VKT_TIGER_FILM="Cảnh tiến cấp/Gap-Ho-Vuong.mp4";
+  function showTigerFilm(onDone){
+    const doc=document,screen=doc.createElement("dialog"),frame=doc.createElement("div"),
+      wash=doc.createElement("div"),movie=doc.createElement("video"),prompt=doc.createElement("button");
+    screen.dataset.vktTigerFilm="true";
+    screen.setAttribute("aria-label","Gặp Hổ Vương");
+    screen.style.cssText="position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#080506;overflow:hidden;color:#fff;z-index:2147483646";
+    frame.setAttribute("aria-hidden","true");
+    frame.style.cssText="display:none";
+    wash.style.cssText="position:absolute;inset:0;display:none;background:#080506";
+    movie.playsInline=true;movie.setAttribute("webkit-playsinline","");
+    movie.preload="auto";movie.disablePictureInPicture=true;movie.disableRemotePlayback=true;
+    movie.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none";
+    prompt.type="button";prompt.textContent="Phát video";
+    prompt.style.cssText="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 18px;font:inherit;border:1px solid #dd9b99;border-radius:6px;background:#481c22;color:#fff;z-index:2";
+    wash.append(movie,prompt);screen.append(wash,frame);doc.body.append(screen);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)frame.animate?.([{opacity:.25},{opacity:1}],{duration:320,easing:"ease-out"});
+    try{screen.showModal();}catch(_){screen.setAttribute("open","");}
+    const stopFade=attachCutsceneFade(movie);
+    let closed=false,complete=false,url="",watch=0,stalled=0,fetchTimeout=0,lastProgress=-1;
+    const suppress=e=>{e.stopImmediatePropagation();if(e.key==="Escape")e.preventDefault()};
+    const close=()=>{
+      if(closed)return;closed=true;clearTimeout(watch);clearTimeout(stalled);clearTimeout(fetchTimeout);stopFade();
+      window.removeEventListener("keydown",suppress,true);
+      movie.pause();movie.removeAttribute("src");movie.load();
+      if(screen.open&&screen.close)screen.close();screen.remove();
+      if(url)URL.revokeObjectURL(url);
+    };
+    const finish=()=>{if(closed||complete)return;complete=true;close();onDone();};
+    screen.addEventListener("cancel",e=>e.preventDefault());
+    // Let Enter/Space operate the manual play button, not underlying game shortcuts.
+    window.addEventListener("keydown",suppress,true);
+    const arm=()=>{
+      if(movie.currentTime!==lastProgress){lastProgress=movie.currentTime;clearTimeout(stalled);stalled=0;}
+      if(!stalled)stalled=setTimeout(()=>{
+        stalled=0;
+        if(doc.hidden){arm();return;}
+        if(!closed&&movie.currentTime<=lastProgress+.01)finish();else if(!closed)arm();
+      },6500);
+    };
+    movie.addEventListener("playing",()=>{prompt.style.display="none";clearTimeout(watch);arm();});
+    movie.addEventListener("timeupdate",arm);
+    movie.addEventListener("ended",finish,{once:true});
+    movie.addEventListener("error",finish,{once:true});
+    prompt.addEventListener("click",()=>{movie.muted=false;movie.play().catch(()=>{movie.muted=true;return movie.play()}).catch(finish);});
+    const load=Promise.race([readCutFromPack(VKT_TIGER_FILM).catch(()=>null),
+      new Promise(resolve=>{fetchTimeout=setTimeout(()=>resolve(null),12000);})]);
+    Promise.all([load,new Promise(resolve=>setTimeout(resolve,250))])
+      .then(([clip])=>{
+        clearTimeout(fetchTimeout);
+        if(closed)return;
+        if(!clip?.size){finish();return;}
+        url=URL.createObjectURL(clip);movie.src=url;wash.style.display="block";
+        watch=setTimeout(()=>{if(movie.paused&&!closed){prompt.style.display="block";prompt.focus();}},7500);
+        const muted=()=>{movie.muted=true;return movie.play()};
+        movie.play().catch(muted).catch(()=>{
+          if(!closed){clearTimeout(watch);prompt.style.display="block";prompt.focus();}
+        });
+      }).catch(finish);
+    return {close};
+  }
+  const VKT_TIGER_FORESTS=new Set(["rung_ram","rung","rung_cay","son_lam","rung_thua"]);
+  function vktTigerForest(w,to){
+    if(!to||!w?.hasSlot?.(to))return false;
+    const p=w.slot(to),i=w.info(to),d=i?.diaDanh;
+    if(p?.an||p?.ngoaiHai||p?.haven||w.haven?.(to))return false;
+    if(["tong_mon","thanh_tri","thon","phuong_thi","quan_ai","sao_huyet"].includes(d?.loai))return false;
+    const values=[i?.diaHinh,p?.dia_hinh,d?.dia_hinh,d?.loai].flat();
+    return values.some(t=>VKT_TIGER_FORESTS.has(t));
+  }
+  function installFirstForestTiger(tt,mod){
+    const action=MOD+"_ho_vuong_rung_dau";
+    const get=r=>r?.modData?.[MOD]?.firstForestTiger;
+    const held=s=>s?.stage==="film"||s?.stage==="flee"||s?.stage==="aftermath";
+    const logFx=tt.core["kernel/effects"];
+    mod.addAction(action,(ctx,arg,h)=>{
+      const before=get(ctx.run);
+      let next;
+      if(arg?.op==="arm"&&!before&&ctx.run.nhanVat&&!ctx.run.ketThuc)next={stage:"armed"};
+      if(arg?.op==="open"&&before?.stage==="armed"&&!ctx.run.active&&!ctx.run.tran&&
+        !ctx.run.ketThuc&&!ctx.run.realmTrip&&vktTigerForest(ctx.world,arg.to))
+        next={stage:"film",from:ctx.run.viTri};
+      if(arg?.op==="played"&&before?.stage==="film")next={...before,stage:"flee"};
+      if(arg?.op==="flee"&&before?.stage==="flee"){
+        next={...before,stage:"aftermath"};
+        logFx?.applyEffects?.([{log:"Ngươi chạy ra bìa rừng. Hổ Vương dừng lại ở gốc đa, không đuổi theo."}],ctx);
+      }
+      if(arg?.op==="done"&&before?.stage==="aftermath")next={stage:"done"};
+      if(next)h.setData({...h.data(),firstForestTiger:next});
+      return "khong_tick";
+    });
+    return ()=>{
+      const g=tt.game,nativeBirth=g.newRun,nativeEnter=g.enterNode,nativeAct=g.act;
+      let internal=0,present=null,timer=0;
+      const step=(op,to)=>{internal++;try{return g.modAction(MOD,action,{op,to});}finally{internal--;queue();}};
+      g.act=function(...args){if(!internal&&held(get(g.state.run)))return;return nativeAct.apply(this,args);};
+      g.newRun=function(opts,...args){
+        if(held(get(g.state.run)))return;
+        const prev=g.state.run, key=prev&&ascIdentity(prev),result=nativeBirth.call(this,opts,...args),after=g.state.run;
+        if(!opts?.fromCode&&after?.nhanVat&&(!prev||ascIdentity(after)!==key))step("arm");
+        return result;
+      };
+      g.enterNode=function(to,...args){
+        const r=g.state.run,state=get(r),w=g.env.world;
+        if(held(state))return;
+        if(state?.stage==="armed"&&r?.nhanVat&&!r.active&&!r.ketThuc&&!r.tran&&!r.realmTrip&&!g.locked&&
+          !g.state.saveLock&&vktTigerForest(w,to)&&!g.travelBlockReason?.(to)){
+          step("open",to);
+          if(held(get(g.state.run)))return;
+        }
+        return nativeEnter.call(this,to,...args);
+      };
+      function queue(delay=0){if(!timer)timer=setTimeout(()=>{timer=0;sync();},delay);}
+      function sync(){
+        const r=g.state.run,s=get(r),key=r&&!r.ketThuc&&held(s)?ascIdentity(r)+"|"+s.stage:null;
+        if(present?.key===key)return;
+        if(present){present.close();present=null;}
+        if(!key)return;
+        if(document.hidden||document.querySelector("dialog[open]")){queue(200);return;}
+        if(s.stage==="film"){present={key,...showTigerFilm(()=>step("played"))};return;}
+        const d=document.createElement("dialog");d.dataset.vktTigerStory=s.stage;
+        const {note}=heavenPaper(d,"Qua nhầm đất Sơn Vương","vkt-hermit-paper");
+        d.setAttribute("aria-label","Qua nhầm đất Sơn Vương");
+        const lines=s.stage==="flee"?[
+          "Vừa qua gốc đa, ngươi thấy một con nai nằm nguyên bên lối mòn. Không có dấu nó giãy, cũng chẳng có con gì dám tới ăn. Bấy giờ ngươi mới nhận ra: từ lúc bước vào rừng, chưa nghe một tiếng chim.",
+          "Trên mỏm đá, Hổ Vương mở mắt. Nó không nhìn con nai. Nó nhìn ngươi."
+        ]:["Ngươi lùi được hai bước thì nghe móng nó cào xuống đá. Khi chạy ra tới bìa rừng, ngoảnh lại, nó đã đứng ngay bên gốc đa mà không đuổi thêm. Nó chỉ muốn đuổi ngươi khỏi đất của nó."];
+        for(const t of lines){const p=document.createElement("p");p.textContent=t;p.style.marginBottom="12px";note.append(p);}
+        const buttons=document.createElement("div");buttons.className="vkt-ascension-actions";
+        const b=document.createElement("button");b.type="button";b.className="vkt-ascension-confirm";
+        b.textContent=s.stage==="flee"?"Chạy ngược ra bìa rừng":"Rời bìa rừng";
+        b.onclick=()=>step(s.stage==="flee"?"flee":"done");
+        d.addEventListener("cancel",e=>e.preventDefault());
+        buttons.append(b);note.append(buttons);document.body.append(d);d.showModal();
+        if(s.stage==="flee")dissolveFromCutscene(note);
+        present={key,close(){if(d.open)d.close();d.remove();}};
+      }
+      tt.subscribe(queue);document.addEventListener("visibilitychange",()=>queue());queue();
+    };
+  }
   function installBones(tt,mod){
     // Both bones use the ordinary meridian template. The separate birth roll
     // is independent of origin bonuses and never replaces a paid body choice.
@@ -9587,6 +9736,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       const sky=installSkyRoute(tt,mod,gate,realms,broker);
       const voidReady=installVoidInvasion(tt,mod,ladder,gate,broker);
       const hong=installHongHoang(tt,mod,ladder,gate+1,broker);
+      const tigerReady=installFirstForestTiger(tt,mod);
       const bonesReady=installBones(tt,mod);
       const mood=installBattleMind(tt,mod);
       installTenfoldVenues(tt,mod);
@@ -9776,6 +9926,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       mod.ui.addSlot("characterTab",{id:"dao_lo",title:"Đạo Lộ",mount});
       // The ready phase runs before the first game HUD render.
       ready = () => {
+        tigerReady();
         let started=false;
         rankMigration.ensure(()=>{
           if(started)return;
