@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02610"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02611"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02610"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02611"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -207,85 +207,9 @@
         if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, {once:true});
       })();
     </script>
-  <style id="pn-rag-scroll-skin">
+  <style id="pn-map-parchment-skin">
 :root{
- --pn-cloth-edge:#7e674c;
- --pn-cloth-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='171' viewBox='0 0 176 171'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .41' numOctaves='3' stitchTiles='stitch' seed='29'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h176v171H0z' filter='url(%23t)' opacity='.23'/%3E%3C/svg%3E");
  --pn-paper-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='312' height='271' viewBox='0 0 312 271'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .083' numOctaves='4' stitchTiles='stitch' seed='42'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h312v271H0z' filter='url(%23t)' opacity='.31'/%3E%3C/svg%3E");
- --pn-rag-cut:polygon(0 2%,4% 0,9% 1.4%,15% .2%,24% 1.1%,32% .2%,40% .8%,54% .2%,66% 1.1%,76% 0,83% 1.9%,89% .2%,94% 1.4%,100% .7%,99.3% 11%,100% 19%,99.1% 29%,100% 42%,99.2% 54%,100% 65%,98.9% 77%,100% 86%,99.1% 98%,96% 100%,89% 98.6%,82% 100%,74% 98.7%,67% 100%,58% 98.8%,48% 100%,38% 98.4%,28% 99.8%,19% 98.6%,12% 100%,7% 98.8%,0 100%,1.1% 90%,0 79%,.8% 68%,0 56%,.9% 47%,0 36%,1% 25%,0 13%);
- --pn-rag-weave:
-  repeating-linear-gradient(2deg,#6e57343a 0px,#6e57340b .55px,transparent 1px,transparent 2.5px),
-  repeating-linear-gradient(86deg,#f9efc768 0px,#8f6f3c25 .65px,transparent 1.45px,transparent 3px),
-  radial-gradient(ellipse at 3% 93%,#9770418c,transparent 32%),
-  radial-gradient(ellipse at 96% 2%,#8e663f95,transparent 31%),
-  radial-gradient(ellipse at 88% 80%,#a485589e,transparent 49%),
-  radial-gradient(ellipse at 14% 17%,#ad855759,transparent 45%),
-  var(--pn-cloth-grain),
-  linear-gradient(172deg,#d5c4a1,#e9dfc4 42%,#d7c2a0);
-}
-#hud .hud-khung:is(.hud-popup,.hud-encounter,[role="dialog"]),#hud .tran-pop,
-body .ui-popup,body .ui-side-popover-body,body dialog.vkt-heaven-pronouncement{
- color:#322619;
- --muc:#322619;--muc-nhat:#67533e;--giay:#e4d8bd;--nen-hud:#e4d8bd;
- --vien-hud:#91795777;--vien-muc:#725b42;
- border:1px solid var(--pn-cloth-edge);border-radius:3px;
- outline:none;isolation:isolate;
- background:var(--pn-rag-weave);
- box-shadow:inset 0 0 18px #4b361e28,0 8px 24px #30210c45;
-}
-#hud .hud-khung:is(.hud-popup,.hud-encounter,[role="dialog"])::before,#hud .tran-pop::before,
-body .ui-popup::before,body .ui-side-popover-body::before,body dialog.vkt-heaven-pronouncement::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;filter:none;
- background:var(--pn-rag-weave);
- clip-path:var(--pn-rag-cut);transform-origin:48% 8%;
- box-shadow:inset 0 0 0 1px #856641,inset 0 0 20px #76533049;
-}
-#hud .hud-khung:is(.hud-popup,.hud-encounter,[role="dialog"])::after,#hud .tran-pop::after,
-body .ui-popup::after,body .ui-side-popover-body::after,body dialog.vkt-heaven-pronouncement::after{
- content:"";position:absolute;inset:5px;pointer-events:none;z-index:-1;
- border:1px dashed #86634885;outline:none;background:none;box-shadow:none;
-}
-#hud .hud-khung:is(.hud-popup,.hud-encounter,[role="dialog"]),#hud .tran-pop,
-body .ui-popup,body .ui-side-popover-body,body dialog.vkt-heaven-pronouncement{
- /* The unfinished outline belongs to the textile, not the live panel. */
- background:#b4a17b26;
-}
-#hud .hud-khung:is(.hud-popup,.hud-encounter) h1,#hud .hud-khung:is(.hud-popup,.hud-encounter) h2,
-dialog.vkt-heaven-pronouncement h1{color:#482f1b}
-#hud .hud-man{background:#372e2457}
-body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
- background:transparent!important;color:#322619!important;border-radius:0;
-}
-#hud .hud-khung.hud-encounter :is(.lua-chon,.lua-chon-nut button),
-#hud .hud-khung.hud-popup .nut-phu{background:linear-gradient(180deg,#f0e4c998,#e0cfacaa);border-color:#846c4a90;color:#34281c}
-#hud .hud-khung.hud-encounter :is(.lua-chon,.lua-chon-nut button):hover:not(:disabled),
-#hud .hud-khung.hud-popup .nut-phu:hover:not(:disabled){background:#f6e8cdd9}
-@keyframes pn-rag-wind{
- 0%,100%{transform:perspective(650px) rotateY(-.48deg) rotateZ(-.22deg) skewY(-.12deg)}
- 32%{transform:perspective(650px) rotateY(.64deg) rotateZ(.34deg) skewY(.32deg)}
- 66%{transform:perspective(650px) rotateY(-.38deg) rotateZ(-.16deg) skewY(-.21deg)}
-}
-@keyframes pn-rag-ink{
- 0%,100%{transform:rotate(-.16deg) skewY(-.10deg)}
- 32%{transform:rotate(.26deg) skewY(.23deg)}
- 66%{transform:rotate(-.08deg) skewY(-.17deg)}
-}
-@media (prefers-reduced-motion:no-preference){
- #hud .hud-khung:is(.hud-popup,.hud-encounter,[role="dialog"])::before,#hud .tran-pop::before,
- body .ui-popup::before,body .ui-side-popover-body::before,body dialog.vkt-heaven-pronouncement::before{
-  animation:pn-rag-wind 7.6s ease-in-out infinite;
- }
- #hud .hud-khung:is(.hud-popup,.hud-encounter) > :is(h1,h2,p,.hud-noi-dau,.hud-popup-than,.hud-phu,.hud-noi-ta),
- #hud .tran-pop > :is(h1,h2,p),body .ui-side-popover-body > header,
- body dialog.vkt-heaven-pronouncement .vkt-heaven-note > :is(h1,p){
-  transform-origin:18% 35%;animation:pn-rag-ink 7.6s ease-in-out infinite;
- }
- #hud .hud-khung:is(.hud-popup,.hud-encounter):focus-within::before,
- #hud .hud-khung:is(.hud-popup,.hud-encounter):focus-within > *,
- body dialog.vkt-heaven-pronouncement:focus-within:hover::before,
- body dialog.vkt-heaven-pronouncement:focus-within:hover .vkt-heaven-note > :is(h1,p){
-  animation-play-state:paused;
- }
 }
 #map{background:#c5ab79}
 #pn-map-parchment{
@@ -475,6 +399,14 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
  #pn-table-film .pn-film-hand{transform:translate(-13%,-16%)}
 }
 </style>
+<style id="pn-opening-film-style">
+#pn-opening-film{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#110e0b;color:#f3dcaa;overflow:hidden}
+#pn-opening-film::backdrop{background:#110e0b}
+#pn-opening-film:not([open]){display:none}
+#pn-opening-film video{display:block;width:100%;height:100%;object-fit:contain}
+#pn-opening-film .pn-opening-actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
+#pn-opening-film button{border:1px solid #a38454;border-radius:3px;background:#251a13e8;color:#f3dcaa;padding:.68em 1em;min-height:40px;font:600 13px system-ui,sans-serif;cursor:pointer}
+</style>
 </head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->
@@ -589,6 +521,82 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 </div>
 
     <div id="hud"></div>
+<dialog id="pn-opening-film" aria-label="Phim mở đầu Phàm Nhân Tu Tiên">
+ <video playsinline preload="none"></video>
+ <div class="pn-opening-actions">
+  <button type="button" data-opening-play hidden>Phát intro</button>
+  <button type="button" data-opening-sound hidden>Bật tiếng</button>
+  <button type="button" data-opening-skip autofocus>Bỏ qua</button>
+ </div>
+</dialog>
+<script>
+(()=>{
+ const dlg=document.getElementById('pn-opening-film'),v=dlg.querySelector('video');
+ const play=dlg.querySelector('[data-opening-play]'),sound=dlg.querySelector('[data-opening-sound]'),skip=dlg.querySelector('[data-opening-skip]');
+ const key='pntt:opening-film-seen:v1',hud=document.getElementById('hud');
+ let attempted=false,timer=0,frame=0,boot=0,cleanup=false;
+ function seen(){try{return localStorage.getItem(key)==='yes';}catch{return false;}}
+ function finish(remember){
+  if(remember)try{localStorage.setItem(key,'yes');}catch{}
+  clearTimeout(timer);
+  if(dlg.open)dlg.close();
+  v.pause();v.removeAttribute('src');v.load();
+ }
+ function failAfter(ms){clearTimeout(timer);timer=setTimeout(()=>{if(dlg.open)finish(false);},ms);}
+ function stopWatching(){
+  clearInterval(boot);
+  if(cleanup)return;cleanup=true;
+  watch.disconnect();document.removeEventListener('visibilitychange',schedule);
+ }
+ async function begin(){
+  if(typeof dlg.showModal!=='function')return;
+  try{dlg.showModal();}catch{return;}
+  failAfter(10000);
+  v.src='/media/intro-game.mp4?v=02611';
+  try{await v.play();}
+  catch{
+   if(!dlg.open)return;
+   v.muted=true;
+   try{await v.play();}catch{
+    if(!dlg.open)return;
+    if(v.error){finish(false);return;}
+    clearTimeout(timer);play.hidden=false;
+   }
+  }
+ }
+ v.addEventListener('playing',()=>{clearTimeout(timer);play.hidden=true;sound.hidden=false;});
+ v.addEventListener('waiting',()=>{if(dlg.open)failAfter(14000);});
+ v.addEventListener('ended',()=>finish(true));
+ v.addEventListener('error',()=>{if(dlg.open)finish(false);});
+ v.addEventListener('volumechange',()=>{sound.textContent=v.muted?'Bật tiếng':'Tắt tiếng';});
+ play.addEventListener('click',()=>{v.muted=false;failAfter(10000);v.play().catch(()=>{if(dlg.open)play.hidden=false;});});
+ sound.addEventListener('click',()=>{v.muted=!v.muted;});
+ skip.addEventListener('click',()=>finish(true));
+ dlg.addEventListener('cancel',e=>{e.preventDefault();finish(true);});
+ function step(){
+  frame=0;
+  const api=window.tuTien;
+  if(!window.__tuTienReady||api?.phase!=='ready')return;
+  const s=api.state();
+  if(attempted||seen()||s.meta?.kiep!==0||s.run){stopWatching();return;}
+  if(document.visibilityState==='hidden'||!hud.querySelector('.mo-dau')||document.querySelector('#tai:not(.xong)'))return;
+  attempted=true;stopWatching();begin();
+ }
+ function schedule(){if(!frame&&!cleanup)frame=requestAnimationFrame(step);}
+ const watch=new MutationObserver(schedule);
+ watch.observe(hud,{childList:true});watch.observe(document.body,{childList:true});
+ const loader=document.getElementById('tai');
+ if(loader)watch.observe(loader,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',schedule);
+ boot=setInterval(schedule,175);
+ window.addEventListener('pagehide',e=>{
+  if(e.persisted)return;
+  stopWatching();cancelAnimationFrame(frame);clearTimeout(timer);
+ });
+ schedule();
+})();
+</script>
+
 <dialog id="pn-table-film" aria-label="Hoạt cảnh mở địa đồ">
  <div class="pn-film-scene" aria-hidden="true">
   <div class="pn-tent">
