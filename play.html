@@ -21,7 +21,7 @@
     </script>
     <!-- Logo tab và trang tìm kiếm Google: dùng PNG (cạnh bội số của 48), SVG vẽ chữ 劫 bằng font máy nên máy Google có thể ra ô trống -->
     
-    <meta name="theme-color" content="#a31d1d" />
+    <meta name="theme-color" content="#17604e" />
     <!-- Game có giao diện riêng: không cho trình duyệt (Brave, Chrome "auto dark") đảo màu hay đổi nền theo máy -->
     <meta name="color-scheme" content="only light" />
     
@@ -34,7 +34,72 @@
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02592"></script></head>
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02593"></script>    <style id="pham-nhan-jade-theme">
+      /* Presentation only: keep the native view tree, event handlers and game state. */
+      :root{
+        --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
+        --pn-jade-hi:#0d493c; --pn-line:#819e91; --pn-line-soft:#c3d3ca;
+        --pn-surface:#f1f7f1; --pn-aqua:#e1eee6; --pn-gold:#846425; --pn-danger:#922a31;
+        --giay:var(--pn-surface); --muc:var(--pn-ink); --muc-nhat:var(--pn-muted);
+        --chu-do:var(--pn-jade); --nen-hud:rgba(239,247,241,.96);
+        --vien-hud:rgba(33,79,66,.27); --vien-muc:rgba(36,87,72,.53);
+        --vien-trong:rgba(51,112,94,.17); --vang-kim:var(--pn-gold);
+      }
+      #tai,.mo-dau:not(.chuyen){
+        background:radial-gradient(ellipse 85% 75% at 50% 38%,#f6faf5 0%,#e8f2e9 57%,#bcceca 100%);
+      }
+      .mo-dau .an-trieu.pham-nhan-an{
+        transform:none;color:#f7fcf8;background:var(--pn-jade);border-radius:10px;
+        box-shadow:0 5px 14px #143f3638,inset 0 0 0 1px #b9e8cf70;
+      }
+      #hud .hud-khung button:not(.lua-chon):not(.ui-icon),
+      #hud .mo-dau button, #hud .tran-pop button, #hud .tui-tran button{
+        accent-color:var(--pn-jade);border-radius:8px;
+      }
+      #hud .mo-dau .mo-dau-nut, #hud .hud-khung .nut-chinh,
+      #hud .tran-pop .nut-chinh, #hud .tui-tran .nut-chinh{
+        color:#fff;background:var(--pn-jade);border-color:var(--pn-jade);
+        box-shadow:0 2px 5px #193f333d;text-shadow:none;
+      }
+      #hud .mo-dau .mo-dau-nut:hover:not(:disabled), #hud .hud-khung .nut-chinh:hover:not(:disabled),
+      #hud .tran-pop .nut-chinh:hover:not(:disabled), #hud .tui-tran .nut-chinh:hover:not(:disabled){
+        background:var(--pn-jade-hi);border-color:var(--pn-jade-hi);color:#fff;
+      }
+      #hud .hud-khung .nut-phu, #hud .mo-dau .mo-dau-nut-ben{
+        color:var(--pn-jade-hi);border-color:var(--pn-line);background:#f7fcf8;box-shadow:none;
+      }
+      #hud .hud-khung .nut-phu:hover:not(:disabled), #hud .mo-dau .mo-dau-nut-ben:hover:not(:disabled){
+        background:var(--pn-aqua);
+      }
+      #hud button:focus-visible{
+        outline:2px solid #16675a;outline-offset:3px;
+      }
+      #hud .hud-man{background:rgba(20,41,39,.40)}
+      #hud .hud-khung:is(.hud-popup,[role="dialog"]), #hud .tran-pop{
+        --goc:none; --goc-mo:none;
+        color:var(--pn-ink); background:linear-gradient(160deg,#f7fbf7 0%,var(--pn-surface) 70%,#e4efe7 100%);
+        border:1px solid var(--pn-line);border-top:3px solid var(--pn-jade);
+        outline:none;border-radius:15px;box-shadow:0 20px 48px #102d2960;
+      }
+      #hud .hud-khung::before{filter:grayscale(1) sepia(.8) hue-rotate(97deg)}
+      #hud .hud-khung:is(.hud-popup,[role="dialog"])::before,
+      #hud .hud-khung:is(.hud-popup,[role="dialog"])::after{background:none}
+      #hud .hud-popup h1,#hud .hud-popup h2{color:var(--pn-ink)}
+      #hud .hud-popup .chu-do,[data-vkt-retreat-limit]{color:var(--pn-danger)}
+      /* Match the actual two-button Bế quan footer without touching other dialogs. */
+      #hud [role="dialog"][aria-label="Bế quan"] .tran-hanh-dong:has(>button:nth-child(2):last-child){
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:9px;
+      }
+      #hud [role="dialog"][aria-label="Bế quan"] .tran-hanh-dong:has(>button:nth-child(2):last-child)>button{
+        grid-column:auto;justify-self:stretch;width:100%;min-width:0;margin:0;
+        min-height:44px;padding:8px 10px;border-radius:8px;font-weight:700;letter-spacing:.035em;
+      }
+      dialog .vkt-heaven-note{
+        background:linear-gradient(165deg,#f7fbf7,#e6f0e7) !important;
+        color:var(--pn-ink)!important;border-color:var(--pn-line)!important;border-radius:15px;
+      }
+    </style>
+</head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->
     <style>

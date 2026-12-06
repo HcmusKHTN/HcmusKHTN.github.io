@@ -1,4 +1,5 @@
 globalThis.phamNhanCapNhat = [
+  {"id":"pham-nhan-giao-dien-02593","ngay":"2026-12-06","tieu":"Giao diện xanh ngọc","noiDung":["Đổi màu nền, nút và khung popup. Hai nút Nhập định và Thôi cùng kích cỡ.","Giữ nguyên bản đồ, cách chơi và dữ liệu lưu."]},
   {"id":"pham-nhan-khoi-dong-02592","ngay":"2026-12-06","tieu":"Sửa lỗi khởi động","noiDung":["Sửa lỗi game nạp hai lần và báo trùng Tam Giới. Không xóa dữ liệu lưu."]},
 {
   "id": "pham-nhan-tam-gioi-02591",
