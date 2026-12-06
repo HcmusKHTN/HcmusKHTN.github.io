@@ -9312,14 +9312,14 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       }).catch(finish);
     return {close};
   }
-  const VKT_TIGER_FORESTS=new Set(["rung_ram","rung","rung_cay","son_lam","rung_thua"]);
-  function vktTigerForest(w,to){
+  const VKT_TIGER_TERRAIN=new Set(["rung_ram","rung","rung_cay","son_lam","rung_thua","son_mach","nui","doi_nui","dinh_nui"]);
+  function vktTigerTerrain(w,to){
     if(!to||!w?.hasSlot?.(to))return false;
     const p=w.slot(to),i=w.info(to),d=i?.diaDanh;
     if(p?.an||p?.ngoaiHai||p?.haven||w.haven?.(to))return false;
-    if(["tong_mon","thanh_tri","thon","phuong_thi","quan_ai","sao_huyet"].includes(d?.loai))return false;
+    if(["tong_mon","thanh_tri","kinh_do","thanh","tran","thon","lang","phuong_thi","quan_ai","sao_huyet"].includes(d?.loai))return false;
     const values=[i?.diaHinh,p?.dia_hinh,d?.dia_hinh,d?.loai].flat();
-    return values.some(t=>VKT_TIGER_FORESTS.has(t));
+    return values.some(t=>VKT_TIGER_TERRAIN.has(t));
   }
   function installFirstForestTiger(tt,mod){
     const action=MOD+"_ho_vuong_rung_dau";
@@ -9331,7 +9331,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
       const before=get(ctx.run);
       let next;
       if(arg?.op==="open"&&!seen(ctx.meta)&&(!before||before.stage==="armed")&&!ctx.run.active&&!ctx.run.tran&&
-        !ctx.run.ketThuc&&!ctx.run.realmTrip&&vktTigerForest(ctx.world,arg.to))
+        !ctx.run.ketThuc&&!ctx.run.realmTrip&&vktTigerTerrain(ctx.world,arg.to))
         next={stage:"film",from:ctx.run.viTri};
       if(arg?.op==="played"&&before?.stage==="film")next={...before,stage:"flee"};
       if(arg?.op==="flee"&&before?.stage==="flee"){
@@ -9367,7 +9367,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
         const r=g.state.run,state=get(r),w=g.env.world;
         if(held(state))return;
         if(!seen(g.state.meta)&&(!state||state.stage==="armed")&&r?.nhanVat&&!r.active&&!r.ketThuc&&!r.tran&&!r.realmTrip&&!g.locked&&
-          !g.state.saveLock&&vktTigerForest(w,to)&&!g.travelBlockReason?.(to)){
+          !g.state.saveLock&&vktTigerTerrain(w,to)&&!g.travelBlockReason?.(to)){
           step("open",to);
           if(held(get(g.state.run)))return;
         }
