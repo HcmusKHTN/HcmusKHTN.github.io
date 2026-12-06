@@ -1,5 +1,6 @@
 globalThis.phamNhanCapNhat = [
-  {"id":"pham-nhan-canh-ban-dia-do-02608","ngay":"2026-12-06","tieu":"Cảnh mở địa đồ trên bàn gỗ","noiDung":["Camera tiến lại bàn gỗ, một cánh tay mở cuộn địa đồ, rồi chuyển liền sang bản đồ chơi.","Có thể bấm Bỏ qua; game bỏ qua cảnh nếu thiết bị bật Giảm chuyển động."]},
+  {"id":"pham-nhan-mo-dia-do-moi-lan-02609","ngay":"2026-12-06","tieu":"Mở địa đồ mỗi lần vào game","noiDung":["Cảnh mở trục phát một lần mỗi lượt vào bản đồ, cả khi tải lại kiếp đang chơi.","Nếu bật Giảm chuyển động, vẫn thấy địa đồ mở nhưng không có cảnh lia máy."]},
+  {"id":"pham-nhan-canh-ban-dia-do-02608","ngay":"2026-12-06","tieu":"Cảnh mở địa đồ trên bàn gỗ","noiDung":["Camera tiến lại bàn gỗ, một cánh tay mở cuộn địa đồ, rồi chuyển liền sang bản đồ chơi.","Có thể bấm Bỏ qua; khi bật Giảm chuyển động, giữ hình tĩnh."]},
   {"id":"pham-nhan-vai-tho-truc-02607","ngay":"2026-12-06","tieu":"Vải sờn và trục giấy cũ","noiDung":["Khung bật lên có nền vải thô sờn mép, vải và chữ phấp phới nhẹ.","Bản đồ mở như cuộn trục giấy ố; không đổi cách điều khiển bản đồ."]},
   {"id":"pham-nhan-mo-dau-tai-ban-do-02606","ngay":"2026-12-06","tieu":"Lời mở đầu lúc tải bản đồ","noiDung":["Đoạn chữ mở đầu hiện trong lúc game tải bản đồ. Vẫn báo tiến độ nếu chờ lâu."]},
   {"id":"pham-nhan-may-mong-02605","ngay":"2026-12-06","tieu":"Mây bản đồ mỏng và liền hơn","noiDung":["Làm mỏng lớp mây và làm mềm rìa vùng đã khám phá. Không đổi tầm mở bản đồ."]},

@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02608"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02609"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02608"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02609"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -423,6 +423,10 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 }
 @media(prefers-reduced-motion:reduce){
  #pn-table-film,#pn-table-film *{animation:none!important}
+ #pn-table-film .pn-film-table{transform:rotateX(12deg) rotateZ(-3deg)}
+ #pn-table-film .pn-film-paint{clip-path:inset(0)}
+ #pn-table-film .pn-film-moving{left:100%}
+ #pn-table-film .pn-film-hand{transform:translate(-13%,-16%)}
 }
 </style>
 </head>
@@ -627,45 +631,65 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 (function(){
   const parchment=document.getElementById("pn-map-parchment");
   const film=document.getElementById("pn-table-film");
+  const hud=document.getElementById("hud");
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let hadMap=false,frame=0,timeout=0,unsub=null;
+  let inMap=false,played=false,frame=0,timeout=0,retry=0,boot=0,unsub=null;
   function finish(){
     clearTimeout(timeout);
     if(film.open)film.close();
   }
-  function play(){
-    if(reduce.matches||document.hidden||typeof film.showModal!=='function')return;
-    // A real video or combat may already own the screen on load.
+  function attempt(){
+    if(played||document.visibilityState==='hidden'||film.open||typeof film.showModal!=='function')return;
     if(Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended))return;
-    try{film.showModal();timeout=setTimeout(finish,3100);}catch{}
+    // Top layer keeps the scene above save-loaded dialogs, too.
+    try{
+      film.showModal();
+      played=true;
+      timeout=setTimeout(finish,reduce.matches?1650:3150);
+    }catch{
+      // Some browsers reject showModal during the document's first paint.
+      if(!retry)retry=setTimeout(()=>{retry=0;schedule();},300);
+    }
   }
   film.querySelector('button').addEventListener('click',finish);
   film.addEventListener('animationend',e=>{if(e.target===film&&e.animationName==='pn-table-fade')finish();});
-  film.addEventListener('close',()=>clearTimeout(timeout));
-  reduce.addEventListener?.('change',e=>{if(e.matches)finish();});
+  film.addEventListener('close',()=>{if(!film.open)clearTimeout(timeout);});
+  reduce.addEventListener?.('change',()=>{if(film.open){clearTimeout(timeout);timeout=setTimeout(finish,reduce.matches?1650:3150);}});
   function visibility(){
     frame=0;
-    const game=window.game;
-    const shown=!!(game?.state?.run&&!game.state.run.ketThuc&&window.__tuTienReady&&!document.querySelector('#hud .mo-dau,#tai:not(.xong)'));
-    if(shown===hadMap)return;
-    hadMap=shown;
-    parchment.toggleAttribute('data-pn-on',shown);
-    finish();
-    if(shown)play();
+    const api=window.tuTien;
+    if(window.__tuTienReady&&api?.phase==='ready'){
+      clearInterval(boot);
+      if(!unsub&&typeof api.subscribe==='function')unsub=api.subscribe(schedule);
+    }
+    const run=window.game?.state?.run??(api?.phase==="ready"?api.game?.state?.run:null);
+    const shown=!!(run&&!run.ketThuc&&window.__tuTienReady&&!hud.querySelector('.mo-dau')&&!document.querySelector('#tai:not(.xong)'));
+    if(shown!==inMap){
+      inMap=shown;
+      parchment.toggleAttribute('data-pn-on',shown);
+      if(!shown){played=false;clearTimeout(retry);retry=0;finish();}
+    }
+    if(inMap)attempt();
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(visibility);}
   const introObserver=new MutationObserver(schedule);
-  introObserver.observe(document.getElementById('hud'),{childList:true});
+  introObserver.observe(hud,{childList:true});
+  introObserver.observe(document.body,{childList:true});
   const loader=document.getElementById('tai');
   if(loader)introObserver.observe(loader,{attributes:true,attributeFilter:['class']});
-  const boot=setInterval(()=>{
-    if(!window.__tuTienReady)return;
-    clearInterval(boot);
-    if(typeof window.tuTien?.subscribe==='function')unsub=window.tuTien.subscribe(schedule);
+  document.addEventListener('visibilitychange',schedule);
+  for(const type of ['ended','pause','emptied','error'])document.addEventListener(type,schedule,true);
+  boot=setInterval(schedule,150);
+  schedule();
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted){finish();played=false;}
     schedule();
-  },100);
-  setTimeout(()=>clearInterval(boot),65000);
-  window.addEventListener('pagehide',event=>{if(event.persisted)return;clearInterval(boot);finish();cancelAnimationFrame(frame);introObserver.disconnect();if(typeof unsub==="function")unsub();});
+  });
+  window.addEventListener('pagehide',event=>{
+    finish();clearTimeout(retry);retry=0;
+    if(event.persisted)return;
+    clearInterval(boot);cancelAnimationFrame(frame);introObserver.disconnect();if(typeof unsub==='function')unsub();
+  });
 })();
 </script>
 
