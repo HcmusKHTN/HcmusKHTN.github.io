@@ -1569,6 +1569,9 @@ import {installWinterGate, GATE as WINTER_GATE} from "./winter-gate.mjs";
         }
         if(!wrote)throw Error("Chưa ghi được tiến trình mới. Game vẫn ở bản đồ hiện tại.");
         committed=true;
+        if(firstAscent&&ascRank(afterRun)===min){
+          try{sessionStorage.setItem("pn:phithang-film:v1",JSON.stringify({at:Date.now(),id:ascIdentity(afterRun),world:next.id,side:dataFor(afterRun).arrivalRealm}));}catch(_){}
+        }
         if(toAtlas){try{localStorage.removeItem(riteKey+":commit");}catch(_){}}
         game.stopSaving?.();
         location.reload();
@@ -9119,7 +9122,7 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     let forcedRealm=null, clicking=false;
     const isUnlocked=testUnlockedFor;
     const canTest=(unlockOnly=false)=> {
-      if(document.querySelector("dialog.pn-ket-dan-film[open]")) return "Chờ hết cảnh Kết Đan trước.";
+      if(document.querySelector("dialog.pn-ket-dan-film[open]")) return "Chờ hết hoạt cảnh đột phá trước.";
       const {run,saveLock}=tt.state();
       if(!run||run.ketThuc) return "Cần một kiếp đang chơi.";
       if(typeof native!=="function") return "Phiên bản game này chưa hỗ trợ nút test.";
