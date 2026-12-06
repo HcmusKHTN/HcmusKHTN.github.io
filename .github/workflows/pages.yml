@@ -36,6 +36,8 @@ jobs:
           cp game-ui.js public/assets/index-DM5DgIrd.js
           cp cap-nhat.js public/pham-nhan-updates.js
           if test -d web; then cp -a web/. public/; fi
+          python3 rename-brand.py public
+          sed -i "s/index-DM5DgIrd[.]js/index-DM5DgIrd.js?rev=${GITHUB_SHA}/g" public/choi.html public/choi/index.html
           touch public/.nojekyll
           printf '%s\n' "${GITHUB_SHA}" > public/build-id.txt
       - uses: actions/upload-pages-artifact@v4
