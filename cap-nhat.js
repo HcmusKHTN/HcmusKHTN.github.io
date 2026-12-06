@@ -1,4 +1,5 @@
 globalThis.phamNhanCapNhat = [
+  {"id":"pham-nhan-leu-tuong-02610","ngay":"2026-12-06","tieu":"Mở địa đồ trong lều tướng","noiDung":["Mang cuộn trục vào lều, đặt xuống bàn cạnh đèn dầu rồi dùng tay lăn mở.","Camera tiến tới khi địa đồ vừa khít màn hình. Zoom và điều khiển bản đồ như trước."]},
   {"id":"pham-nhan-mo-dia-do-moi-lan-02609","ngay":"2026-12-06","tieu":"Mở địa đồ mỗi lần vào game","noiDung":["Cảnh mở trục phát một lần mỗi lượt vào bản đồ, cả khi tải lại kiếp đang chơi.","Nếu bật Giảm chuyển động, vẫn thấy địa đồ mở nhưng không có cảnh lia máy."]},
   {"id":"pham-nhan-canh-ban-dia-do-02608","ngay":"2026-12-06","tieu":"Cảnh mở địa đồ trên bàn gỗ","noiDung":["Camera tiến lại bàn gỗ, một cánh tay mở cuộn địa đồ, rồi chuyển liền sang bản đồ chơi.","Có thể bấm Bỏ qua; khi bật Giảm chuyển động, giữ hình tĩnh."]},
   {"id":"pham-nhan-vai-tho-truc-02607","ngay":"2026-12-06","tieu":"Vải sờn và trục giấy cũ","noiDung":["Khung bật lên có nền vải thô sờn mép, vải và chữ phấp phới nhẹ.","Bản đồ mở như cuộn trục giấy ố; không đổi cách điều khiển bản đồ."]},

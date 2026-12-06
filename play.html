@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02609"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02610"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02609"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02610"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -329,8 +329,17 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 }
 #pn-table-film::backdrop{background:transparent}
 #pn-table-film:not([open]){display:none}
-#pn-table-film[open]{animation:pn-table-fade 2.85s linear both}
-.pn-film-scene{position:absolute;inset:0;perspective:960px;overflow:hidden;background:#18100c}
+#pn-table-film[open]{animation:pn-table-fade 4.65s linear both}
+.pn-film-scene{
+ position:absolute;inset:0;perspective:960px;overflow:hidden;background:#211a15;
+}
+.pn-tent{position:absolute;inset:0;background:#34251e}
+.pn-tent svg{width:100%;height:100%;position:absolute;inset:0}
+.pn-tent:after{
+ content:"";position:absolute;inset:0;background:
+ radial-gradient(ellipse at 40% 50%,transparent 20%,#100b08a0 80%,#0d0807e8),
+ var(--pn-paper-grain,none);mix-blend-mode:multiply;
+}
 .pn-film-table{
  position:absolute;inset:-13%;transform-origin:50% 50%;
  background:
@@ -339,7 +348,10 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='245'%3E%3Cfilter id='wood'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .26' numOctaves='3' seed='19'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23443122' d='M0 0h520v245H0z'/%3E%3Cpath opacity='.56' filter='url(%23wood)' d='M0 0h520v245H0z'/%3E%3C/svg%3E"),
   #442a19;
  background-blend-mode:normal,normal,multiply,normal;
- animation:pn-table-camera 2.85s linear both;box-shadow:inset 0 0 60px #100903cc;
+ --pn-fit-x:1.333;--pn-fit-y:1.475;--pn-fit-y-offset:0%;
+ animation:pn-table-camera 4.65s linear both;
+ border:4px solid #472c1b;border-radius:12px;
+ box-shadow:0 18px 0 -2px #2f1b13,0 31px 39px #0a0604a3,inset 0 0 0 2px #a2704a55,inset 0 0 60px #100903cc;
 }
 .pn-film-table::after{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
@@ -353,16 +365,35 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 .pn-film-seal{left:16%;bottom:13%;width:clamp(30px,5.8vw,83px);height:auto;transform:rotate(-22deg);filter:drop-shadow(5px 8px 6px #130905c4)}
 .pn-film-sheet{
  position:absolute;left:20%;right:20%;top:22%;bottom:22%;
+ animation:pn-sheet-present 4.65s linear both;
 }
+.pn-carrier{
+ position:absolute;z-index:7;left:20%;right:20%;top:22%;bottom:22%;
+ transform-origin:left center;animation:pn-bring-scroll 4.65s linear both;
+}
+.pn-carrier .pn-carried-roll{
+ position:absolute;left:0;top:-1%;bottom:-1%;width:clamp(28px,5vw,67px);
+ border-radius:8px;transform:translateX(-50%);
+ background:linear-gradient(90deg,#7e5533,#c0925d 16%,#e0bb80 38%,#9c7146 74%,#5e3c24);
+ box-shadow:0 6px 12px #130803c9,inset 0 0 1px 2px #6a462c;
+}
+.pn-carried-roll::before,.pn-carried-roll::after{
+ content:"";position:absolute;left:-7%;right:-7%;height:8%;border-radius:6px;
+ background:linear-gradient(90deg,#38251b,#96704a,#442c23);border-block:1px solid #bb8e60;
+}
+.pn-carried-roll::before{top:-2%}.pn-carried-roll::after{bottom:-2%}
+.pn-carrier .pn-film-hand{top:46%;animation:none;transform:translate(-11%,-14%) rotate(4deg)}
+.pn-carrier .pn-carry-support{top:76%;transform:translate(-11%,-10%) rotate(9deg);opacity:.94}
+
 .pn-film-paint{
  position:absolute;inset:1.5% 0;overflow:hidden;transform-origin:left center;clip-path:inset(0 94% 0 0);
  background:
   radial-gradient(ellipse at 13% 88%,#80502b89,transparent 28%),
   radial-gradient(ellipse at 91% 3%,#7249249f,transparent 23%),
   radial-gradient(ellipse at 73% 70%,#975e373a,transparent 18%),
-  var(--pn-paper-grain),linear-gradient(110deg,#b19561,#dac493 42%,#c8a774);
+  var(--pn-paper-grain,linear-gradient(transparent,transparent)),linear-gradient(110deg,#b19561,#dac493 42%,#c8a774);
  border:1px solid #997046;box-shadow:inset 0 0 40px 4px #694a27a1;
- animation:pn-sheet-open 2.85s linear both;
+ animation:pn-sheet-open 4.65s linear both;
 }
 .pn-film-chart{position:absolute;width:100%;height:100%;opacity:.82;mix-blend-mode:multiply}
 .pn-film-road{fill:none;stroke:#7c472c;stroke-width:1.7;stroke-dasharray:4 4;}
@@ -379,13 +410,13 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 .pn-film-anchor{left:0;transform:translateX(-45%)}
 .pn-film-moving{
  position:absolute;z-index:3;left:5.5%;top:0;bottom:0;width:0;
- animation:pn-roll-push 2.85s linear both;
+ animation:pn-roll-push 4.65s linear both;
 }
 .pn-film-moving .pn-film-roller{left:0;transform:translateX(-42%)}
 .pn-film-hand{
  position:absolute;overflow:visible;z-index:4;top:47%;left:0;width:clamp(174px,37vw,510px);height:auto;
  transform-origin:10% 22%;filter:drop-shadow(1px 9px 5px #2c1708a1);
- animation:pn-hand-reach 2.85s linear both;
+ animation:pn-hand-reach 4.65s linear both;
 }
 #pn-table-film button{
  position:absolute;z-index:8;bottom:max(16px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));
@@ -394,36 +425,51 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 }
 #pn-table-film button:focus-visible{outline:2px solid #ffdb92;outline-offset:3px}
 @keyframes pn-table-fade{
- 0%{opacity:0} 8%,78%{opacity:1} 100%{opacity:0}
+ 0%{opacity:.94} 4%,91%{opacity:1} 100%{opacity:0}
 }
 @keyframes pn-table-camera{
- 0%{transform:translate3d(-2%,4%,0) rotateX(30deg) rotateZ(-11deg) scale(.88);animation-timing-function:cubic-bezier(.21,.62,.28,1)}
- 36%{transform:translate3d(0,0,0) rotateX(17deg) rotateZ(-6deg) scale(1.04)}
- 72%{transform:translate3d(0,0,0) rotateX(12deg) rotateZ(-3deg) scale(1.13);animation-timing-function:cubic-bezier(.39,0,.32,1)}
- 100%{transform:translate3d(0,0,0) rotateX(0deg) rotateZ(0deg) scale(1.56)}
+ 0%{transform:translate3d(-1%,7%,0) rotateX(37deg) rotateZ(-9deg) scale(.57);animation-timing-function:cubic-bezier(.34,.46,.25,1)}
+ 44%{transform:translate3d(0,1.8%,0) rotateX(25deg) rotateZ(-5deg) scale(.83)}
+ 76%{transform:translate3d(0,0,0) rotateX(17deg) rotateZ(-2deg) scale(.99);animation-timing-function:cubic-bezier(.4,.0,.25,1)}
+ 96%,100%{transform:translate3d(0,var(--pn-fit-y-offset),0) scale(var(--pn-fit-x),var(--pn-fit-y))}
+}
+@keyframes pn-bring-scroll{
+ 0%{visibility:visible;transform:translate(155%,63%) rotate(-43deg) scale(1.19)}
+ 14%{transform:translate(110%,42%) rotate(-38deg) scale(1.15)}
+ 20%{transform:translate(86%,43%) rotate(-29deg) scale(1.15)}
+ 30%{transform:translate(48%,16%) rotate(-17deg) scale(1.06);animation-timing-function:cubic-bezier(.22,.66,.33,1)}
+ 43%{transform:translate(2.4%,0) rotate(0) scale(1)}
+ 46.99%{visibility:visible;transform:translate(2.4%,0) rotate(0) scale(1)}
+ 47%,100%{visibility:hidden;transform:translate(2.4%,0)}
+}
+@keyframes pn-sheet-present{
+ 0%,46.99%{visibility:hidden}
+ 47%,100%{visibility:visible}
 }
 @keyframes pn-sheet-open{
- 0%,35%{clip-path:inset(0 94% 0 0);animation-timing-function:cubic-bezier(.4,.04,.25,1)}
- 72%,100%{clip-path:inset(0 0 0 0)}
+ 0%,48%{clip-path:inset(0 94.5% 0 0);animation-timing-function:cubic-bezier(.4,.04,.25,1)}
+ 75%,100%{clip-path:inset(0 0 0 0)}
 }
 @keyframes pn-roll-push{
- 0%,35%{left:5.5%;animation-timing-function:cubic-bezier(.4,.04,.25,1)}
- 72%,100%{left:100%}
+ 0%,48%{left:5.5%;animation-timing-function:cubic-bezier(.4,.04,.25,1)}
+ 75%,100%{left:100%}
 }
 @keyframes pn-hand-reach{
- 0%,17%{opacity:0;transform:translate(42%,49%) rotate(16deg);animation-timing-function:cubic-bezier(.22,.65,.35,1)}
- 34%,69%{opacity:1;transform:translate(-13%,-16%) rotate(0deg)}
- 84%,100%{opacity:0;transform:translate(16%,47%) rotate(10deg)}
+ 0%,46.99%{opacity:0;transform:translate(-13%,-16%)}
+ 47%,74%{opacity:1;transform:translate(-13%,-16%) rotate(0deg)}
+ 83%,100%{opacity:0;transform:translate(40%,67%) rotate(13deg)}
 }
 @keyframes pn-lamp{from{opacity:.62}to{opacity:.9}}
 @media(max-width:560px) and (orientation:portrait){
- .pn-film-sheet{top:24%;bottom:21%;left:15%;right:15%}
+ .pn-film-table{--pn-fit-x:1.148;--pn-fit-y:1.508;--pn-fit-y-offset:-2.26%}
+ .pn-film-sheet,.pn-carrier{top:24%;bottom:21%;left:15%;right:15%}
  .pn-film-lamp{left:16%;top:15%}
  .pn-film-ink{right:13%;top:17%}
 }
 @media(prefers-reduced-motion:reduce){
  #pn-table-film,#pn-table-film *{animation:none!important}
  #pn-table-film .pn-film-table{transform:rotateX(12deg) rotateZ(-3deg)}
+ #pn-table-film .pn-carrier{display:none}
  #pn-table-film .pn-film-paint{clip-path:inset(0)}
  #pn-table-film .pn-film-moving{left:100%}
  #pn-table-film .pn-film-hand{transform:translate(-13%,-16%)}
@@ -545,6 +591,28 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
     <div id="hud"></div>
 <dialog id="pn-table-film" aria-label="Hoạt cảnh mở địa đồ">
  <div class="pn-film-scene" aria-hidden="true">
+  <div class="pn-tent">
+   <svg viewBox="0 0 1000 750" preserveAspectRatio="none">
+    <defs>
+     <linearGradient id="pnCanvas" x2=".12" y2="1"><stop stop-color="#504034"/><stop offset=".55" stop-color="#6d5742"/><stop offset="1" stop-color="#3a2a21"/></linearGradient>
+     <linearGradient id="pnFlap" x2="1" y2=".3"><stop stop-color="#251b15"/><stop offset=".67" stop-color="#755944"/><stop offset="1" stop-color="#432e26"/></linearGradient>
+     <linearGradient id="pnFlag" x2="1" y2=".24"><stop stop-color="#351e1a"/><stop offset=".5" stop-color="#6e322a"/><stop offset="1" stop-color="#321d19"/></linearGradient>
+    </defs>
+    <path fill="url(#pnCanvas)" d="M0 0h1000v590H0z"/>
+    <path fill="#38291f" d="M0 628 198 438 806 438 1000 636v114H0z"/>
+    <path d="M227 479h529l171 271H73z" fill="#654638" stroke="#ab855f" stroke-width="3" opacity=".83"/>
+    <path d="M239 489h502l140 246H112zM252 498h478l111 229H157z" fill="none" stroke="#9c795c" stroke-width="2" opacity=".54"/>
+    <path fill="#705c48" d="M0 0h1000L721 156H274z"/>
+    <path d="M501 0v372M98 0l196 160-6 277M886 0 704 158l7 277M0 31 276 161h445L1000 32" fill="none" stroke="#302319" stroke-width="4" opacity=".8"/>
+    <path d="M507 0v374M103 0l197 161-7 275M891 0 710 159l7 276" fill="none" stroke="#a48a65" stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
+    <path fill="url(#pnFlap)" d="M0 0h130Q158 119 103 258L50 590 0 659zM1000 0H869q-12 113 29 258l48 341 54 60z"/>
+    <path fill="none" stroke="#9d7953" stroke-width="2" opacity=".57" d="M127 0Q147 134 99 262L50 591M879 0q-14 132 31 265l40 332"/>
+    <path fill="#271a14" stroke="#9d7155" d="m388 49 224 1-1 8-225-1z"/>
+    <path fill="url(#pnFlag)" stroke="#8f6145" stroke-width="2" d="M411 57h178l-5 125-83 29-87-27z"/>
+    <path fill="none" stroke="#aa7350" stroke-width="1.5" opacity=".74" d="m428 66 145 1-4 108-68 24-70-24z"/>
+    <path fill="none" stroke="#b5825b" stroke-width="2.35" opacity=".7" d="m500 84 35 26-12 38-23 16-23-16-12-38zm-25 45h50m-25-35v61m-15-44 15 13 15-13"/>
+   </svg>
+  </div>
   <div class="pn-film-table">
    <svg class="pn-film-prop pn-film-lamp" viewBox="0 0 110 110">
     <defs><radialGradient id="pnLamp"><stop stop-color="#faac56"/><stop offset=".42" stop-color="#d88336" stop-opacity=".65"/><stop offset="1" stop-color="#cb6323" stop-opacity="0"/></radialGradient>
@@ -611,6 +679,7 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
        <linearGradient id="pnSkin" x2=".17" y2="1"><stop stop-color="#dfac7e"/><stop offset=".6" stop-color="#b98056"/><stop offset="1" stop-color="#875840"/></linearGradient>
        <pattern id="pnSleeveGrain" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h5M1 0v4" fill="none" stroke="#e7d8b5" stroke-width=".4" opacity=".24"/></pattern>
       </defs>
+      <g id="pn-cinematic-hand">
       <path d="M98 43Q147 65 214 88l750 177 2 190-679-255q-103-22-163-74L76 90Q73 69 98 43z" fill="url(#pnSleeve)" stroke="#24241a" stroke-width="2"/>
       <path d="M98 43Q147 65 214 88l750 177 2 190-679-255q-103-22-163-74L76 90Q73 69 98 43z" fill="url(#pnSleeveGrain)"/>
       <path d="M122 63q-22 12-27 42m34-34q-18 11-23 42m24-10q81 28 126 29m-103-21q57 37 126 48m-117-22q63 34 133 46" fill="none" stroke="#282b22" opacity=".52" stroke-width="3"/>
@@ -619,8 +688,14 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
       <path d="m20 14 19 13 7 8M18 28l17 10 7 7m-18 2 12 3 8 8m13 1q13-4 22 3M34 9l5 3" fill="none" stroke="#80533a" stroke-linecap="round" stroke-width="1.55"/>
       <path d="M55 34q-7-2-15 4l-12 6q-5 2-4 7 1 6 10 5l18-7q9 6 17 5" fill="url(#pnSkin)" stroke="#8b583d" stroke-width="1.5"/>
       <path d="m82 54 11 3m-14 4 12 4m-14 4 11 4m-12 4 11 4m-11 4 10 4" stroke="#a58c67" stroke-width="1.15" opacity=".75"/>
+      </g>
      </svg>
     </div>
+   </div>
+   <div class="pn-carrier">
+    <div class="pn-carried-roll"></div>
+    <svg class="pn-film-hand pn-carry-support" viewBox="0 0 360 200"><use href="#pn-cinematic-hand"/></svg>
+    <svg class="pn-film-hand" viewBox="0 0 360 200"><use href="#pn-cinematic-hand"/></svg>
    </div>
   </div>
  </div>
@@ -645,7 +720,7 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
     try{
       film.showModal();
       played=true;
-      timeout=setTimeout(finish,reduce.matches?1650:3150);
+      timeout=setTimeout(finish,reduce.matches?1650:4950);
     }catch{
       // Some browsers reject showModal during the document's first paint.
       if(!retry)retry=setTimeout(()=>{retry=0;schedule();},300);
@@ -654,7 +729,7 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
   film.querySelector('button').addEventListener('click',finish);
   film.addEventListener('animationend',e=>{if(e.target===film&&e.animationName==='pn-table-fade')finish();});
   film.addEventListener('close',()=>{if(!film.open)clearTimeout(timeout);});
-  reduce.addEventListener?.('change',()=>{if(film.open){clearTimeout(timeout);timeout=setTimeout(finish,reduce.matches?1650:3150);}});
+  reduce.addEventListener?.('change',()=>{if(film.open){clearTimeout(timeout);timeout=setTimeout(finish,reduce.matches?1650:4950);}});
   function visibility(){
     frame=0;
     const api=window.tuTien;
