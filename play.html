@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02613"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02614"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02613"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02614"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -246,21 +246,14 @@
 #pn-map-parchment .pn-map-left{left:0}
 #pn-map-parchment .pn-map-right{right:0}
 </style>
-<style id="pn-opening-film-style">
-#pn-opening-film{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#080706;color:#f3dcaa;overflow:hidden}
-#pn-opening-film::backdrop{background:#080706}
-#pn-opening-film:not([open]),#pn-opening-film [hidden]{display:none!important}
-#pn-opening-film .pn-opening-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate}
-#pn-opening-film video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#pn-opening-film .pn-opening-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:min(340px,75%);min-width:min(200px,75%);padding:10px 14px;background:#19140dec;text-align:center;font:15px system-ui,sans-serif}
-#pn-opening-film .pn-opening-actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
-#pn-opening-film button{border:1px solid #a38454;border-radius:3px;background:#251a13e8;color:#f3dcaa;padding:.68em 1em;min-height:40px;font:600 13px system-ui,sans-serif;cursor:pointer}
-@media(orientation:portrait){
- #pn-opening-film[data-phone] .pn-opening-stage{inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
- #pn-opening-film[data-phone] .pn-opening-actions{right:max(14px,env(safe-area-inset-bottom));bottom:max(14px,env(safe-area-inset-left))}
-}
-</style>
-</head>
+<style id="pn-ket-dan-film-style">
+.pn-ket-dan-film{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#171c17;color:#efe2c3;overflow:hidden}
+.pn-ket-dan-film[open]{display:grid;place-items:center}
+.pn-ket-dan-film::backdrop{background:#171c17}
+.pn-ket-dan-film video{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pn-ket-dan-status{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:95%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem;margin:0;padding:.8rem 1rem;background:#1e291ff2;color:#eee1cb;border-radius:.3rem}
+.pn-ket-dan-status button{font:inherit;cursor:pointer;color:#1c342a;background:#eee5cb;padding:.4rem .7rem;border:1px solid #bfac84;border-radius:.2rem}
+</style></head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->
     <style>
@@ -374,122 +367,7 @@
 </div>
 
     <div id="hud"></div>
-<dialog id="pn-opening-film" aria-label="Phim mở đầu Phàm Nhân Tu Tiên">
- <div class="pn-opening-stage">
-  <video playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
-  <div class="pn-opening-status" role="status">Đang tải phim mở đầu…</div>
-  <div class="pn-opening-actions">
-   <button type="button" data-opening-play hidden>Phát intro</button>
-   <button type="button" data-opening-sound hidden>Bật tiếng</button>
-  </div>
- </div>
-</dialog>
-<script>
-(()=>{
- const dlg=document.getElementById('pn-opening-film'),v=dlg.querySelector('video');
- const play=dlg.querySelector('[data-opening-play]'),sound=dlg.querySelector('[data-opening-sound]');
- const status=dlg.querySelector('.pn-opening-status');
- const key='pntt:opening-film-seen:v1',hud=document.getElementById('hud');
- const phone=matchMedia('(any-pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
- const desktop='/media/intro-game.mp4?v=02611',primary=phone?'/media/intro-game-mobile.mp4?v=02613':desktop;
- let attempted=false,timer=0,frame=0,boot=0,cleanup=false,failed=false,source='',generation=0;
- if(phone)dlg.setAttribute('data-phone','');
- function seen(){try{return localStorage.getItem(key)==='yes';}catch{return false;}}
- function finish(){
-  if(!dlg.open||!v.ended)return;
-  try{localStorage.setItem(key,'yes');}catch{}
-  clearTimeout(timer);
-  window.removeEventListener('keydown',duringFilm,true);
-  dlg.close();v.pause();v.removeAttribute('src');v.load();
- }
- function duringFilm(e){
-  if(!dlg.open||e.metaKey||e.ctrlKey)return;
-  if(dlg.contains(e.target)&&e.target instanceof HTMLButtonElement&&['Enter',' '].includes(e.key)){
-   e.stopPropagation();return;
-  }
-  if(e.key!=='Tab')e.preventDefault();
-  e.stopImmediatePropagation();
- }
- function prompt(message,label){
-  if(!dlg.open)return;
-  status.textContent=message;status.hidden=false;
-  play.textContent=label;play.hidden=false;
- }
- function watchLoading(){
-  clearTimeout(timer);
-  timer=setTimeout(()=>{
-   if(!dlg.open||v.ended)return;
-   if(document.hidden){watchLoading();return;}
-   prompt('Video tải chậm. Bấm để phát lại nếu clip chưa tự chạy.','Phát intro');
-  },11000);
- }
- function stopWatching(){
-  clearInterval(boot);
-  if(cleanup)return;cleanup=true;
-  observer.disconnect();document.removeEventListener('visibilitychange',schedule);
- }
- function startPlayback(allowMutedRetry=true){
-  if(!dlg.open)return;
-  const id=generation;
-  let res;
-  try{res=v.play();}catch{prompt('Chạm để phát phim mở đầu.','Phát intro');return;}
-  Promise.resolve(res).catch(err=>{
-   if(!dlg.open||generation!==id||err?.name==='AbortError')return;
-   if(!v.muted&&allowMutedRetry){v.defaultMuted=true;v.muted=true;startPlayback(false);return;}
-   if(!v.error)prompt('Trình duyệt chưa cho tự phát. Chạm để xem intro.','Phát intro');
-  });
- }
- function load(url,muted){
-  generation++;source=url;failed=false;
-  status.textContent='Đang tải phim mở đầu…';status.hidden=false;play.hidden=true;
-  v.defaultMuted=muted;v.muted=muted;v.autoplay=true;v.preload='auto';
-  v.src=url;watchLoading();startPlayback();
- }
- function begin(){
-  if(typeof dlg.showModal!=='function')return;
-  try{dlg.showModal();}catch{return;}
-  window.addEventListener('keydown',duringFilm,true);
-  load(primary,phone||!navigator.userActivation?.hasBeenActive);
- }
- v.addEventListener('playing',()=>{clearTimeout(timer);status.hidden=true;play.hidden=true;sound.hidden=false;});
- v.addEventListener('waiting',()=>{if(dlg.open){status.textContent='Đang tải phim mở đầu…';status.hidden=false;watchLoading();}});
- v.addEventListener('ended',finish);
- v.addEventListener('error',()=>{
-  if(!dlg.open)return;
-  if(source!==desktop){load(desktop,true);return;}
-  clearTimeout(timer);failed=true;
-  prompt('Chưa tải được phim mở đầu. Thử lại khi kết nối ổn định.','Tải lại intro');
- });
- v.addEventListener('volumechange',()=>{sound.textContent=v.muted?'Bật tiếng':'Tắt tiếng';});
- play.addEventListener('click',()=>{
-  if(failed){load(source||primary,phone);return;}
-  watchLoading();startPlayback();
- });
- sound.addEventListener('click',()=>{v.muted=!v.muted;if(v.paused)startPlayback();});
- dlg.addEventListener('cancel',e=>e.preventDefault());
- function step(){
-  frame=0;
-  const api=window.tuTien;
-  if(!window.__tuTienReady||api?.phase!=='ready')return;
-  const s=api.state();
-  if(attempted||seen()||s.meta?.kiep!==0||s.run){stopWatching();return;}
-  if(document.visibilityState==='hidden'||!hud.querySelector('.mo-dau')||document.querySelector('#tai:not(.xong)'))return;
-  attempted=true;stopWatching();begin();
- }
- function schedule(){if(!frame&&!cleanup)frame=requestAnimationFrame(step);}
- const observer=new MutationObserver(schedule);
- observer.observe(hud,{childList:true});observer.observe(document.body,{childList:true});
- const loader=document.getElementById('tai');
- if(loader)observer.observe(loader,{attributes:true,attributeFilter:['class']});
- document.addEventListener('visibilitychange',schedule);
- boot=setInterval(schedule,175);
- window.addEventListener('pagehide',e=>{
-  if(e.persisted)return;
-  stopWatching();cancelAnimationFrame(frame);clearTimeout(timer);
- });
- schedule();
-})();
-</script>
+
 
 <script>
 (()=>{
