@@ -1,4 +1,15 @@
 globalThis.phamNhanCapNhat = [
+{
+  "id": "pham-nhan-tam-gioi-02591",
+  "ngay": "2026-12-06",
+  "tieu": "Tam Giới và truyện phân nhánh",
+  "noiDung": [
+    "Tam Giới có sẵn trong game: lãnh thổ, niên hiệu, lập triều và triều vụ.",
+    "Lựa chọn bám sát tình huống; mỗi cảnh có tranh riêng và chuyển cảnh nhẹ. Xin làm tạp dịch chỉ một lượt.",
+    "Thêm thương thế sau giao chiến, hạn chế đi xa khi hấp hối và cơ duyên bí ẩn ở Tử Địa.",
+    "Thượng giới đổi tên vật phẩm và sự kiện theo từng giới, không đổi công dụng."
+  ]
+},
   {
     "id": "tam-gioi-02579",
     "ngay": "2026-12-06",
