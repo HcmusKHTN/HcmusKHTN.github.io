@@ -27,14 +27,14 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02607"}}</script>
+    <script type="importmap">{"imports":{"/assets/index-DM5DgIrd\u002ejs":"/assets/index-DM5DgIrd.js","/core/canh-gioi/main.js":"/core/canh-gioi/main.js?rev=02608"}}</script>
     <link rel="modulepreload" href="/assets/index-DM5DgIrd.js" />
     <script type="module">
       import("/assets/index-DM5DgIrd" + ".js");
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02607"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261206-02608"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -321,21 +321,108 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 #pn-map-parchment .pn-map-rod::after{top:auto;bottom:0;border-bottom:0;border-top:1px solid #ae8b59}
 #pn-map-parchment .pn-map-left{left:0}
 #pn-map-parchment .pn-map-right{right:0}
-#pn-map-parchment .pn-map-roll-cover{
- position:absolute;inset:0;visibility:hidden;transform-origin:right center;
- background:var(--pn-paper-grain),radial-gradient(ellipse at 82% 74%,#7e572f8c,transparent 32%),radial-gradient(ellipse at 18% 3%,#94683599,transparent 37%),linear-gradient(90deg,#a48655,#d8c597 41%,#c4a46d);
- box-shadow:inset 3px 0 19px #57371980;
+</style>
+<style id="pn-table-film-style">
+#pn-table-film{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;
+  margin:0;padding:0;border:0;overflow:hidden;isolation:isolate;background:transparent;color:#f7e5bf;
 }
-#pn-map-parchment[data-pn-roll] .pn-map-roll-cover{animation:pn-map-unroll .95s cubic-bezier(.22,.68,.23,1) both}
-#pn-map-parchment[data-pn-roll] .pn-map-right{animation:pn-map-rod-out .95s cubic-bezier(.22,.68,.23,1) both}
-@keyframes pn-map-unroll{
- from{visibility:visible;transform:scaleX(.965)}
- 99%{visibility:visible}
- to{visibility:hidden;transform:scaleX(0)}
+#pn-table-film::backdrop{background:transparent}
+#pn-table-film:not([open]){display:none}
+#pn-table-film[open]{animation:pn-table-fade 2.85s linear both}
+.pn-film-scene{position:absolute;inset:0;perspective:960px;overflow:hidden;background:#18100c}
+.pn-film-table{
+ position:absolute;inset:-13%;transform-origin:50% 50%;
+ background:
+  radial-gradient(ellipse at 28% 20%,#eaa3573b 0%,#ba752c17 38%,transparent 64%),
+  repeating-linear-gradient(1.5deg,transparent 0 9.6%,#291810aa 9.8%,#150e0bdd 10%,#98653d70 10.16%,transparent 10.3%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='245'%3E%3Cfilter id='wood'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .26' numOctaves='3' seed='19'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23443122' d='M0 0h520v245H0z'/%3E%3Cpath opacity='.56' filter='url(%23wood)' d='M0 0h520v245H0z'/%3E%3C/svg%3E"),
+  #442a19;
+ background-blend-mode:normal,normal,multiply,normal;
+ animation:pn-table-camera 2.85s linear both;box-shadow:inset 0 0 60px #100903cc;
 }
-@keyframes pn-map-rod-out{from{transform:translateX(calc(-100vw + var(--pn-roll-width)*2))}to{transform:translateX(0)}}
+.pn-film-table::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+ background:radial-gradient(ellipse at 43% 38%,transparent 21%,#1d0d074d 63%,#0a0705ba 95%),
+ radial-gradient(ellipse at 24% 25%,#ffc27e13,transparent 51%);
+}
+.pn-film-prop{position:absolute;overflow:visible}
+.pn-film-lamp{z-index:3;left:14%;top:11%;width:clamp(58px,10vw,150px);height:auto;filter:drop-shadow(5px 10px 11px #120904cc)}
+.pn-film-lamp-glow{mix-blend-mode:screen;opacity:.78;transform-origin:50% 50%;animation:pn-lamp 1.1s ease-in-out infinite alternate}
+.pn-film-ink{right:12%;top:17%;width:clamp(66px,12vw,160px);height:auto;transform:rotate(13deg);filter:drop-shadow(8px 14px 8px #130905bd)}
+.pn-film-seal{left:16%;bottom:13%;width:clamp(30px,5.8vw,83px);height:auto;transform:rotate(-22deg);filter:drop-shadow(5px 8px 6px #130905c4)}
+.pn-film-sheet{
+ position:absolute;left:20%;right:20%;top:22%;bottom:22%;
+}
+.pn-film-paint{
+ position:absolute;inset:1.5% 0;overflow:hidden;transform-origin:left center;clip-path:inset(0 94% 0 0);
+ background:
+  radial-gradient(ellipse at 13% 88%,#80502b89,transparent 28%),
+  radial-gradient(ellipse at 91% 3%,#7249249f,transparent 23%),
+  radial-gradient(ellipse at 73% 70%,#975e373a,transparent 18%),
+  var(--pn-paper-grain),linear-gradient(110deg,#b19561,#dac493 42%,#c8a774);
+ border:1px solid #997046;box-shadow:inset 0 0 40px 4px #694a27a1;
+ animation:pn-sheet-open 2.85s linear both;
+}
+.pn-film-chart{position:absolute;width:100%;height:100%;opacity:.82;mix-blend-mode:multiply}
+.pn-film-road{fill:none;stroke:#7c472c;stroke-width:1.7;stroke-dasharray:4 4;}
+.pn-film-roller{
+ position:absolute;z-index:2;top:-2%;bottom:-2%;width:clamp(11px,2.4vw,32px);border-radius:5px;
+ background:repeating-linear-gradient(89deg,#422c191f 0 1px,transparent 1px 4px),linear-gradient(90deg,#2c1910,#795232 32%,#bb925c 51%,#77522e 70%,#311c10);
+ box-shadow:5px 5px 9px #201006b3,inset 0 0 1px 1px #2a1a13;
+}
+.pn-film-roller::before,.pn-film-roller::after{
+ content:"";position:absolute;left:-12%;right:-12%;height:6%;border-radius:5px;
+ background:linear-gradient(90deg,#35241b,#826143,#412b20);border-block:1px solid #a98855;
+}
+.pn-film-roller::before{top:-1%}.pn-film-roller::after{bottom:-1%}
+.pn-film-anchor{left:0;transform:translateX(-45%)}
+.pn-film-moving{
+ position:absolute;z-index:3;left:5.5%;top:0;bottom:0;width:0;
+ animation:pn-roll-push 2.85s linear both;
+}
+.pn-film-moving .pn-film-roller{left:0;transform:translateX(-42%)}
+.pn-film-hand{
+ position:absolute;overflow:visible;z-index:4;top:47%;left:0;width:clamp(174px,37vw,510px);height:auto;
+ transform-origin:10% 22%;filter:drop-shadow(1px 9px 5px #2c1708a1);
+ animation:pn-hand-reach 2.85s linear both;
+}
+#pn-table-film button{
+ position:absolute;z-index:8;bottom:max(16px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));
+ background:#251a13e8;color:#f3dcaa;border:1px solid #a38454;border-radius:2px;
+ padding:.65em 1em;font:600 13px system-ui,sans-serif;cursor:pointer;
+}
+#pn-table-film button:focus-visible{outline:2px solid #ffdb92;outline-offset:3px}
+@keyframes pn-table-fade{
+ 0%{opacity:0} 8%,78%{opacity:1} 100%{opacity:0}
+}
+@keyframes pn-table-camera{
+ 0%{transform:translate3d(-2%,4%,0) rotateX(30deg) rotateZ(-11deg) scale(.88);animation-timing-function:cubic-bezier(.21,.62,.28,1)}
+ 36%{transform:translate3d(0,0,0) rotateX(17deg) rotateZ(-6deg) scale(1.04)}
+ 72%{transform:translate3d(0,0,0) rotateX(12deg) rotateZ(-3deg) scale(1.13);animation-timing-function:cubic-bezier(.39,0,.32,1)}
+ 100%{transform:translate3d(0,0,0) rotateX(0deg) rotateZ(0deg) scale(1.56)}
+}
+@keyframes pn-sheet-open{
+ 0%,35%{clip-path:inset(0 94% 0 0);animation-timing-function:cubic-bezier(.4,.04,.25,1)}
+ 72%,100%{clip-path:inset(0 0 0 0)}
+}
+@keyframes pn-roll-push{
+ 0%,35%{left:5.5%;animation-timing-function:cubic-bezier(.4,.04,.25,1)}
+ 72%,100%{left:100%}
+}
+@keyframes pn-hand-reach{
+ 0%,17%{opacity:0;transform:translate(42%,49%) rotate(16deg);animation-timing-function:cubic-bezier(.22,.65,.35,1)}
+ 34%,69%{opacity:1;transform:translate(-13%,-16%) rotate(0deg)}
+ 84%,100%{opacity:0;transform:translate(16%,47%) rotate(10deg)}
+}
+@keyframes pn-lamp{from{opacity:.62}to{opacity:.9}}
+@media(max-width:560px) and (orientation:portrait){
+ .pn-film-sheet{top:24%;bottom:21%;left:15%;right:15%}
+ .pn-film-lamp{left:16%;top:15%}
+ .pn-film-ink{right:13%;top:17%}
+}
 @media(prefers-reduced-motion:reduce){
- #pn-map-parchment .pn-map-roll-cover,#pn-map-parchment .pn-map-right{animation:none!important}
+ #pn-table-film,#pn-table-film *{animation:none!important}
 }
 </style>
 </head>
@@ -448,16 +535,114 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
 <div id="pn-map-parchment" aria-hidden="true">
   <i class="pn-map-patina"></i>
   <i class="pn-map-rod pn-map-left"></i>
-  <i class="pn-map-roll-cover"></i>
   <i class="pn-map-rod pn-map-right"></i>
 </div>
 
     <div id="hud"></div>
+<dialog id="pn-table-film" aria-label="Hoạt cảnh mở địa đồ">
+ <div class="pn-film-scene" aria-hidden="true">
+  <div class="pn-film-table">
+   <svg class="pn-film-prop pn-film-lamp" viewBox="0 0 110 110">
+    <defs><radialGradient id="pnLamp"><stop stop-color="#faac56"/><stop offset=".42" stop-color="#d88336" stop-opacity=".65"/><stop offset="1" stop-color="#cb6323" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pnBronze" cx=".32" cy=".26"><stop stop-color="#a27340"/><stop offset=".65" stop-color="#473227"/><stop offset="1" stop-color="#241810"/></radialGradient></defs>
+    <ellipse cx="57" cy="58" rx="41" ry="30" fill="#251913"/>
+    <ellipse cx="56" cy="52" rx="40" ry="29" fill="url(#pnBronze)" stroke="#9a663c" stroke-width="1.5"/>
+    <ellipse cx="55" cy="52" rx="27" ry="19" fill="#42311e" stroke="#bd8751"/>
+    <circle class="pn-film-lamp-glow" cx="55" cy="49" r="49" fill="url(#pnLamp)"/>
+    <path d="M50 55q-9-6 5-25 0 9 5 12 6 10-1 14z" fill="#f8b757"/>
+    <path d="M52 53q-3-3 6-15l1 5q4 9-2 11z" fill="#fff0b9"/>
+   </svg>
+   <svg class="pn-film-prop pn-film-ink" viewBox="0 0 138 104">
+    <path fill="#211e1b" stroke="#796659" d="M12 15Q10 9 24 8l95 1q11 0 12 11l-5 50q-2 8-13 8H24Q9 78 8 68z"/>
+    <path fill="#3d3731" d="M18 18l100-3 3 52-107 2z"/>
+    <ellipse cx="98" cy="44" rx="18" ry="23" fill="#191815" stroke="#58504b"/>
+    <ellipse cx="97" cy="48" rx="13" ry="17" fill="#11110f"/>
+    <path d="M24 65l5-12L116 24l4 5-88 35z" fill="#997146" stroke="#3d2218" stroke-width="1.5"/>
+    <path d="M22 65q-13 9-12 12 8 2 22-12l-3-12z" fill="#221917"/>
+   </svg>
+   <svg class="pn-film-prop pn-film-seal" viewBox="0 0 75 78">
+    <path fill="#b99a64" stroke="#58432d" d="M9 27l53-3 5 44-58 3z"/>
+    <path fill="#77362b" stroke="#432017" d="M19 18l41-1 1 33-43 2z"/>
+    <path fill="none" stroke="#bf7855" stroke-width="2" d="M25 23h29v22H25zM28 28l22 10m-21 0 20-10m-11-2v17"/>
+    <path fill="#4a2721" d="M29 18q-1-13 9-14 11 0 11 13z"/>
+   </svg>
+   <div class="pn-film-sheet">
+    <div class="pn-film-paint">
+     <svg class="pn-film-chart" viewBox="0 0 800 530" preserveAspectRatio="none">
+      <defs>
+       <g id="pnPeak" fill="none" stroke="#706147" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m0 31 21-14L31 5l11 16 9 4 10 8M19 28l13-17 6 12m-10 0-4 8m17-7 5 7m-9-2 3 5M3 36l17-3 7 2 7-2 12 4 17-1"/><path d="m13 32 6-5m8 3 2-5m18 3 7 5" opacity=".5"/></g>
+       <g id="pnPine" fill="none" stroke="#625d40" stroke-width="1.4" stroke-linecap="round"><path d="M11 22v-19m0 2-8 8 8-2 7 2-7-8M11 11 1 19l10-3 9 3-9-8"/></g>
+       <g id="pnKeep" fill="none" stroke="#774333" stroke-width="2"><path d="M2 17 19 4l18 13M7 16h25v20H7zM15 35V24h9v11M1 36h38M10 20h19"/></g>
+      </defs>
+      <path d="M11 11h778v508H11z M18 18h764v494H18z" fill="none" stroke="#826448" stroke-width="1" opacity=".55"/>
+      <path d="M-5 380Q110 344 190 377t117-10q31-21 61-79t131-17q102 59 137 5t162-49" fill="none" stroke="#817d57" stroke-width="10" opacity=".3"/>
+      <path d="M-5 377Q110 341 190 374t117-10q31-21 61-79t131-17q102 59 137 5t162-49m-804 165q117-28 196-4t118-7q28-17 66-82t122-14q104 59 141 6t163-45" fill="none" stroke="#6c6c53" stroke-width="1.2" opacity=".72"/>
+      <g opacity=".84">
+       <use href="#pnPeak" x="75" y="82"/><use href="#pnPeak" x="121" y="68"/><use href="#pnPeak" x="164" y="97"/>
+       <use href="#pnPeak" x="99" y="114"/><use href="#pnPeak" x="195" y="128"/><use href="#pnPeak" x="142" y="136"/>
+       <use href="#pnPeak" x="221" y="161"/><use href="#pnPeak" x="174" y="170"/><use href="#pnPeak" x="242" y="189"/>
+       <use href="#pnPeak" x="551" y="61"/><use href="#pnPeak" x="591" y="84"/><use href="#pnPeak" x="622" y="124"/>
+       <use href="#pnPeak" x="660" y="95"/><use href="#pnPeak" x="695" y="130"/><use href="#pnPeak" x="667" y="160"/>
+       <use href="#pnPeak" x="80" y="415"/><use href="#pnPeak" x="119" y="436"/><use href="#pnPeak" x="164" y="411"/>
+       <use href="#pnPeak" x="640" y="428"/><use href="#pnPeak" x="682" y="403"/><use href="#pnPeak" x="717" y="429"/>
+      </g>
+      <g opacity=".78">
+       <use href="#pnPine" x="320" y="116"/><use href="#pnPine" x="342" y="101"/><use href="#pnPine" x="356" y="124"/><use href="#pnPine" x="381" y="109"/><use href="#pnPine" x="397" y="128"/><use href="#pnPine" x="370" y="146"/><use href="#pnPine" x="407" y="152"/>
+       <use href="#pnPine" x="474" y="370"/><use href="#pnPine" x="495" y="356"/><use href="#pnPine" x="523" y="378"/><use href="#pnPine" x="506" y="399"/><use href="#pnPine" x="545" y="381"/>
+       <use href="#pnPine" x="63" y="237"/><use href="#pnPine" x="80" y="257"/><use href="#pnPine" x="103" y="225"/><use href="#pnPine" x="124" y="246"/>
+      </g>
+      <path class="pn-film-road" d="M124 306q66-42 150-10t166-89q24-38 93-26t119 25M274 296q26 92 67 119t112 17q54-4 126-79"/>
+      <use href="#pnKeep" x="105" y="273"/><use href="#pnKeep" x="255" y="265"/><use href="#pnKeep" x="422" y="173"/><use href="#pnKeep" x="632" y="173"/><use href="#pnKeep" x="565" y="324"/>
+      <g fill="#6a5036" font-family="Georgia,serif" font-size="13" letter-spacing="2" opacity=".84"><text x="412" y="238">BẮC MINH</text><text x="231" y="338">PHÁCH BÌNH</text><text x="548" y="387">TIÊN NGUYÊN</text><text x="72" y="330">TỊCH LÂM</text></g>
+      <g transform="translate(693 354)" fill="none" stroke="#805736" opacity=".78"><circle r="31"/><circle r="25" stroke-dasharray="2 4"/><path d="M0-41 5-5 37 0 5 5 0 41-5 5-37 0-5-5z"/><path d="M0-41v41h37M0 41V0h-37"/></g>
+      <g transform="translate(738 452)" fill="none" stroke="#913f2d" stroke-width="2" opacity=".68"><rect width="29" height="38"/><path d="M5 5h19v28H5zM9 10l11 17m0-17L9 27m5-19v20m-5-9h11"/></g>
+     </svg>
+    </div>
+    <span class="pn-film-roller pn-film-anchor"></span>
+    <div class="pn-film-moving">
+     <span class="pn-film-roller"></span>
+     <svg class="pn-film-hand" viewBox="0 0 360 200">
+      <defs>
+       <linearGradient id="pnSleeve" x2=".2" y2="1"><stop stop-color="#65604c"/><stop offset=".52" stop-color="#414538"/><stop offset="1" stop-color="#29291f"/></linearGradient>
+       <linearGradient id="pnSkin" x2=".17" y2="1"><stop stop-color="#dfac7e"/><stop offset=".6" stop-color="#b98056"/><stop offset="1" stop-color="#875840"/></linearGradient>
+       <pattern id="pnSleeveGrain" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h5M1 0v4" fill="none" stroke="#e7d8b5" stroke-width=".4" opacity=".24"/></pattern>
+      </defs>
+      <path d="M98 43Q147 65 214 88l750 177 2 190-679-255q-103-22-163-74L76 90Q73 69 98 43z" fill="url(#pnSleeve)" stroke="#24241a" stroke-width="2"/>
+      <path d="M98 43Q147 65 214 88l750 177 2 190-679-255q-103-22-163-74L76 90Q73 69 98 43z" fill="url(#pnSleeveGrain)"/>
+      <path d="M122 63q-22 12-27 42m34-34q-18 11-23 42m24-10q81 28 126 29m-103-21q57 37 126 48m-117-22q63 34 133 46" fill="none" stroke="#282b22" opacity=".52" stroke-width="3"/>
+      <path d="M102 48Q91 68 91 103L72 92Q68 64 87 43z" fill="#655542" stroke="#30271f" stroke-width="2"/>
+      <path d="M85 49q-9 14-8 38l-19-9q-13-6-20-15L24 47l-9-5q-9-4-6-11 2-4 9-3l-4-3q-6-4-4-9 3-5 10-2-4-6 1-10 4-3 12 1l12 8q4 4 13 4 7 0 16 8l16 21z" fill="url(#pnSkin)" stroke="#68422e" stroke-width="1.7"/>
+      <path d="m20 14 19 13 7 8M18 28l17 10 7 7m-18 2 12 3 8 8m13 1q13-4 22 3M34 9l5 3" fill="none" stroke="#80533a" stroke-linecap="round" stroke-width="1.55"/>
+      <path d="M55 34q-7-2-15 4l-12 6q-5 2-4 7 1 6 10 5l18-7q9 6 17 5" fill="url(#pnSkin)" stroke="#8b583d" stroke-width="1.5"/>
+      <path d="m82 54 11 3m-14 4 12 4m-14 4 11 4m-12 4 11 4m-11 4 10 4" stroke="#a58c67" stroke-width="1.15" opacity=".75"/>
+     </svg>
+    </div>
+   </div>
+  </div>
+ </div>
+ <button type="button" autofocus>Bỏ qua</button>
+</dialog>
+
 <script>
 (function(){
   const parchment=document.getElementById("pn-map-parchment");
+  const film=document.getElementById("pn-table-film");
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
   let hadMap=false,frame=0,timeout=0,unsub=null;
+  function finish(){
+    clearTimeout(timeout);
+    if(film.open)film.close();
+  }
+  function play(){
+    if(reduce.matches||document.hidden||typeof film.showModal!=='function')return;
+    // A real video or combat may already own the screen on load.
+    if(Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended))return;
+    try{film.showModal();timeout=setTimeout(finish,3100);}catch{}
+  }
+  film.querySelector('button').addEventListener('click',finish);
+  film.addEventListener('animationend',e=>{if(e.target===film&&e.animationName==='pn-table-fade')finish();});
+  film.addEventListener('close',()=>clearTimeout(timeout));
+  reduce.addEventListener?.('change',e=>{if(e.matches)finish();});
   function visibility(){
     frame=0;
     const game=window.game;
@@ -465,8 +650,8 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
     if(shown===hadMap)return;
     hadMap=shown;
     parchment.toggleAttribute('data-pn-on',shown);
-    parchment.removeAttribute('data-pn-roll');clearTimeout(timeout);
-    if(shown&&!reduce.matches){parchment.setAttribute('data-pn-roll','');timeout=setTimeout(()=>parchment.removeAttribute('data-pn-roll'),1040);}
+    finish();
+    if(shown)play();
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(visibility);}
   const introObserver=new MutationObserver(schedule);
@@ -480,7 +665,7 @@ body dialog.vkt-heaven-pronouncement .vkt-heaven-note{
     schedule();
   },100);
   setTimeout(()=>clearInterval(boot),65000);
-  window.addEventListener('pagehide',event=>{if(event.persisted)return;clearInterval(boot);clearTimeout(timeout);cancelAnimationFrame(frame);introObserver.disconnect();if(typeof unsub==="function")unsub();});
+  window.addEventListener('pagehide',event=>{if(event.persisted)return;clearInterval(boot);finish();cancelAnimationFrame(frame);introObserver.disconnect();if(typeof unsub==="function")unsub();});
 })();
 </script>
 
