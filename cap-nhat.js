@@ -1,4 +1,5 @@
 globalThis.phamNhanCapNhat = [
+  {"id":"pham-nhan-hap-hoi-sau-thang-02604","ngay":"2026-12-06","tieu":"Đi đường khi hấp hối","noiDung":["Khi hấp hối, chỉ chặn hành trình dài hơn 6 tháng. Di chuyển vẫn không hồi thương."]},
   {"id":"pham-nhan-ho-vuong-son-lam-02603","ngay":"2026-12-06","tieu":"Hổ Vương ở vùng núi và rừng","noiDung":["Có thể gặp Hổ Vương tại điểm núi hoặc rừng, không tính trấn và tông môn. Mỗi save chỉ gặp một lần."]},
   {"id":"pham-nhan-hotfix-be-quan-02602","ngay":"2026-12-06","tieu":"Sửa lỗi Bế quan và Hổ Vương","noiDung":["Rê chuột trên bản đồ không còn làm mod tự tắt, chặn Bế quan hoặc làm mất cảnh Hổ Vương."]},
   {"id":"pham-nhan-gap-ho-vuong-02601","ngay":"2026-12-06","tieu":"Qua nhầm đất Sơn Vương","noiDung":["Lần đầu gặp Hổ Vương ở rừng sẽ có hoạt cảnh, kể cả với kiếp đang chơi. Xem rồi thì luân hồi cũng không gặp lại.","Game dừng để chiếu hoạt cảnh. Ngươi chỉ có thể chạy lui, không thể giao đấu."]},

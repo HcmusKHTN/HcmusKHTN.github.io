@@ -6701,8 +6701,8 @@ dialog.vkt-ascension-paper::backdrop{background:rgba(249,238,209,.34);backdrop-f
     };
   }
 
-  const VKT_HOSPICE_TRAVEL_CAP=1/12;
-  const VKT_HOSPICE_NO_TRAVEL="Đang trọng thương (hấp hối), không thể đi chuyến dài hơn 1 tháng. Hãy dưỡng thương hoặc chọn điểm gần hơn.";
+  const VKT_HOSPICE_TRAVEL_CAP=6/12;
+  const VKT_HOSPICE_NO_TRAVEL="Đang trọng thương (hấp hối), không thể đi chuyến dài hơn 6 tháng. Hãy dưỡng thương hoặc chọn điểm gần hơn.";
   function vktBeastInjuryTier(player,opponents){
     if(!Number.isFinite(player?.canhGioi)||!Array.isArray(opponents)||!opponents.length||
       opponents.some(row=>!row||row.loai!=="yeu_thu"||!Number.isFinite(row.canh_gioi)))return null;
