@@ -21,7 +21,7 @@
     </script>
     <!-- Logo tab và trang tìm kiếm Google: dùng PNG (cạnh bội số của 48), SVG vẽ chữ 劫 bằng font máy nên máy Google có thể ra ô trống -->
     
-    <meta name="theme-color" content="#17604e" />
+    <meta name="theme-color" content="#252525" />
     <!-- Game có giao diện riêng: không cho trình duyệt (Brave, Chrome "auto dark") đảo màu hay đổi nền theo máy -->
     <meta name="color-scheme" content="only light" />
     
@@ -34,7 +34,7 @@
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02617a"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02618"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -254,7 +254,72 @@
 .pn-ket-dan-sound{z-index:1;pointer-events:auto!important;position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));font:inherit;color:#f0e4c9;background:#1e291fc9;padding:.35rem .65rem;border:1px solid #b7a278;border-radius:.25rem;cursor:pointer}
 .pn-ket-dan-status{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:95%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem;margin:0;padding:.8rem 1rem;background:#1e291ff2;color:#eee1cb;border-radius:.3rem}
 .pn-ket-dan-status button{pointer-events:auto!important;font:inherit;cursor:pointer;color:#1c342a;background:#eee5cb;padding:.4rem .7rem;border:1px solid #bfac84;border-radius:.2rem}
-</style></head>
+</style><style id="pn-mac-van">
+/* Mặc Vân: presentation only. Keep the native UI, controls, and save flow. */
+:root{
+  color-scheme:light;filter:grayscale(1);background:#ececec;
+  --pn-ink:#171717;--pn-muted:#555;--pn-jade:#242424;--pn-jade-hi:#151515;
+  --pn-line:#777;--pn-line-soft:#c8c8c8;--pn-surface:#fbfbfa;--pn-aqua:#e8e8e8;
+  --pn-gold:#4b4b4b;--pn-danger:#171717;
+  --giay:#fbfbfa;--muc:#171717;--muc-nhat:#555;--chu-do:#242424;
+  --nen-hud:rgba(251,251,250,.97);--vien-hud:#c2c2c2;--vien-muc:#6f6f6f;--vien-trong:#d0d0d0;--vang-kim:#4b4b4b;
+  --pn-ink-cloud:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 178 68' fill='none' stroke='%23858585' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 40c18 1 27-4 43-9 19-6 35-4 54-1 10 2 21-2 22-9 1-5-7-8-12-4-4 4 0 8 6 6M41 34c20-4 41 2 64 2 25 0 50-3 56-14 4-9-8-16-20-13 1-10-22-13-30-3-10-3-22 1-23 8-1 8 12 11 20 8'/%3E%3Cpath opacity='.7' d='M22 62c12-1 21-5 32-8 16-4 25 2 39-2 8-2 10-7 5-10-4-2-8 1-8 4m-37 9c13-1 25 4 42 2 13-1 24-5 24-11 0-4-6-6-12-4-2-6-13-8-22-3-7-2-14 1-13 5'/%3E%3C/svg%3E");
+  --pn-rice-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23g)' opacity='.10'/%3E%3C/svg%3E");
+}
+/* The grayscale compositor also covers WebGL/Pixi map sprites, including newly loaded marks. */
+#map{background:#d0d0d0}
+#tai,.mo-dau:not(.chuyen){background:radial-gradient(ellipse at 50% 35%,#fff,#eee 58%,#ccc 100%)}
+#hud .hud-man{background:rgba(0,0,0,.36)}
+dialog::backdrop{background-color:rgba(0,0,0,.4)}
+#hud .hud-khung .nut-phu,#hud .mo-dau .mo-dau-nut-ben{background:#fafafa;color:#202020;border-color:#777}
+#hud button:focus-visible{outline-color:#171717;outline-offset:3px}
+#hud .hud-khung:where(.hud-encounter,.hud-popup,[role="dialog"]):not(.qm-open),
+#hud .tran-pop,
+dialog .vkt-heaven-note{
+  --goc:none;--goc-mo:none;
+  border:1px solid #2c2c2!important;border-radius:2px!important;
+  outline:1px solid #666!important;outline-offset:-6px;
+  background-color:#fcfcfb!important;
+  background-image:var(--pn-ink-cloud),var(--pn-rice-grain)!important;
+  background-position:right 15px bottom 12px,left top!important;
+  background-repeat:no-repeat,repeat!important;
+  background-size:clamp(62px,14vw,128px) auto,180px 180px!important;
+  color:#171717!important;box-shadow:0 9px 27px #0004!important;
+}
+#hud .hud-encounter.co-tranh:not(.qm-open){
+  background-image:var(--pn-ink-cloud),var(--pn-rice-grain),linear-gradient(90deg,#fcfcfb 40%,#fcfcfbee 64%,#fcfcfb7a),var(--tranh,none)!important;
+  background-position:right 15px bottom 12px,left top,center,right top!important;
+  background-repeat:no-repeat,repeat,no-repeat,no-repeat!important;
+  background-size:clamp(62px,14vw,128px) auto,180px 180px,100% 100%,auto 100%!important;
+}
+#hud .hud-khung:where(.hud-encounter,.hud-popup,[role="dialog"]):not(.qm-open)::before,
+#hud .hud-khung:where(.hud-encounter,.hud-popup,[role="dialog"]):not(.qm-open)::after{
+  background-image:none;
+}
+#hud .hud-encounter button{position:relative}
+/* Keep the ornament on the paper layer; content and click targets are always on top. */
+#hud .hud-encounter :where(.lua-chon,.nut-chinh,.nut-phu){background-color:#fafafa}
+#hud .hud-encounter .nut-chinh{background:#252525;color:#fff;border-color:#252525}
+@media(max-width:640px){
+ #hud .hud-khung:where(.hud-encounter,.hud-popup,[role="dialog"]):not(.qm-open),#hud .tran-pop,dialog .vkt-heaven-note{
+   outline-offset:-4px;background-position:right 10px bottom 8px,left top!important;
+   background-size:72px auto,180px 180px!important;
+ }
+}
+@media(max-width:640px){
+ #hud .hud-encounter.co-tranh:not(.qm-open){
+   background-image:var(--pn-ink-cloud),var(--pn-rice-grain),linear-gradient(90deg,#fcfcfb 28%,#fcfcfbf2 66%,#fcfcfbba),var(--tranh,none)!important;
+   background-position:right 10px bottom 8px,left top,center,right top!important;
+   background-size:72px auto,180px 180px,100% 100%,auto 100%!important;
+ }
+}
+
+@media(forced-colors:active){
+ :root{filter:none}
+ #hud .hud-khung:where(.hud-encounter,.hud-popup,[role="dialog"]),#hud .tran-pop,dialog .vkt-heaven-note{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;outline-color:CanvasText!important}
+}
+</style>
+</head>
   <body>
     <!-- Màn chờ lúc tải nội dung và bản đồ; main.tsx gỡ đi khi màn mở đầu đã phủ kín -->
     <style>
