@@ -1,55 +1,80 @@
-name: Publish Pham Nhan Tu Tien
+name: Sync published PNTT to hcmuskhtn.github.io
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: false
+
 jobs:
-  publish:
+  resolve:
     runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.versions.outputs.build }}
+      needed: ${{ steps.versions.outputs.needed }}
+    steps:
+      - name: Compare both published build IDs
+        id: versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          query="?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          current=$(curl --fail --silent --show-error --retry 2 --max-time 15 "https://pham-nhan-tu-tien.github.io/build-id.txt$query")
+          if [[ ! "$current" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Official PNTT build ID is unavailable or invalid.' >&2
+            exit 1
+          fi
+          mirror=$(curl --fail --silent --show-error --retry 2 --max-time 15 "https://hcmuskhtn.github.io/build-id.txt$query")
+          if [[ ! "$mirror" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Legacy PNTT build ID is unavailable or invalid.' >&2
+            exit 1
+          fi
+          printf 'build=%s\n' "$current" >> "$GITHUB_OUTPUT"
+          if [[ "$mirror" = "$current" ]]; then
+            echo "Both sites already serve $current."
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing official build $current to the original domain."
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: resolve
+    if: needs.resolve.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          repository: pham-nhan-tu-tien/pham-nhan-tu-tien.github.io
+          ref: ${{ needs.resolve.outputs.build }}
+          persist-credentials: false
       - uses: actions/configure-pages@v5
-      - name: Assemble web client
+      - name: Assemble the published PNTT source
         shell: bash
+        env:
+          EXPECTED_BUILD: ${{ needs.resolve.outputs.build }}
         run: |
           set -euo pipefail
-          mkdir -p public/choi
-          curl --fail --silent --show-error --location --retry 3 https://github.com/HcmusKHTN/HcmusKHTN.github.io/releases/download/web-base-1/Pham_Nhan_Web_Assets.zip --output "$RUNNER_TEMP/game.zip"
-          echo "fb798868a8166f8cabcdf916f7f4dc4e303bab5b0dc404f339ddd0f2818010ef  $RUNNER_TEMP/game.zip" | sha256sum -c -
-          unzip -tq "$RUNNER_TEMP/game.zip"
-          unzip -q "$RUNNER_TEMP/game.zip" -d public
-          cp home.html public/index.html
-          cp home.html public/doc-lo-home.html
-          cp play.html public/choi/index.html
-          cp play.html public/choi.html
-          cp tam-gioi.js public/core/canh-gioi/main.js
-          cp game-ui.js public/assets/index-DM5DgIrd.js
-          cp cap-nhat.js public/pham-nhan-updates.js
-          if test -d web; then cp -a web/. public/; fi
-          python3 rename-brand.py public
-          if test -f cinematics-assets.sha256; then
-            curl --fail --silent --show-error --location --retry 3 https://github.com/HcmusKHTN/HcmusKHTN.github.io/releases/download/canh-tien-cap-v1/Canh_Tien_Cap_v1.zip --output "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip"
-            (cd "$RUNNER_TEMP" && sha256sum -c "$GITHUB_WORKSPACE/cinematics-assets.sha256")
-            unzip -tq "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip"
-            mkdir -p public/choi/media/canh-tien-cap/v1
-            unzip -qo "$RUNNER_TEMP/Canh_Tien_Cap_v1.zip" -d public/choi/media/canh-tien-cap/v1
-            sha256sum -c phi-thang-story.sha256
-            cp h-10-do-kiep-phi-thang-ngang.mp4 h-10-do-kiep-phi-thang-doc.mp4 public/choi/media/canh-tien-cap/v1/
-            test "$(find public/choi/media/canh-tien-cap/v1 -name '*.mp4' | wc -l)" -eq 80
-          fi
-          sed -i "s/index-DM5DgIrd[.]js/index-DM5DgIrd.js?rev=${GITHUB_SHA}/g" public/choi.html public/choi/index.html
-          touch public/.nojekyll
-          printf '%s\n' "${GITHUB_SHA}" > public/build-id.txt
+          test "$(git rev-parse HEAD)" = "$EXPECTED_BUILD"
+          bash scripts/build-pages.sh public
+          test "$(cat public/build-id.txt)" = "$EXPECTED_BUILD"
+          test -s public/choi/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
