@@ -34,7 +34,7 @@
     </script>
     <link rel="modulepreload" crossorigin href="/assets/react-dnKALbU0.js">
     <link rel="stylesheet" crossorigin href="/assets/index-_PYbmxn5.css">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02619"></script>    <style id="pham-nhan-jade-theme">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/doc-lo.svg"><link rel="stylesheet" href="/pham-nhan-title.css"><script src="/pham-nhan-updates.js?v=20261207-02620"></script>    <style id="pham-nhan-jade-theme">
       /* Presentation only: keep the native view tree, event handlers and game state. */
       :root{
         --pn-ink:#142e2a; --pn-muted:#435b55; --pn-jade:#17604e;
@@ -295,6 +295,72 @@ body:has(#hud > .lang-pick) #tai{visibility:hidden!important}
 }
 @media(forced-colors:active){
  #hud > .lang-pick,#hud > .mo-dau.ngay,#hud .lang-pick > .hud-khung.lang-pick-box{background:Canvas;color:CanvasText}
+}
+</style>
+<style id="pn-ink-ui">
+/* Mặc Vân: HUD only. Preserve map, artwork, placement, hitboxes and game state. */
+:root{--pn-brush:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%2056%22%20preserveAspectRatio%3D%22none%22%3E%0A%3Cpath%20fill%3D%22%232b2a29%22%20d%3D%22M4%2018%2019%2015%206%2013%2033%2011%2016%209%2058%207%20136%206%20199%206%20238%205%20266%207%20257%209%20285%209%20275%2012%20297%2016%20290%2021%20299%2024%20294%2027%20299%2030%20289%2033%20294%2036%20279%2038%20292%2040%20268%2043%20280%2044%20256%2047%20231%2048%20237%2050%20195%2051%20111%2051%2056%2051%2026%2049%2035%2046%2012%2045%2019%2042%205%2040%2013%2038%202%2034%208%2030%201%2027%208%2024%202%2021Z%22%2F%3E%0A%3Cpath%20fill%3D%22%231d1d1c%22%20opacity%3D%22.57%22%20d%3D%22M12%2020%2034%2013%2082%2010%20233%208%20281%2014%20295%2025%20284%2036%20244%2044%20225%2047%2079%2048%2029%2043%208%2035Z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%232b2a29%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.65%22%20d%3D%22M13%209%2039%207M38%205%2075%204m152%200%2043%201m13%204%2012%202m-9%2034%2010-2m-47%208%2021-3M48%2052l49%201m65%200h50M6%2044l11%204%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23a6a39d%22%20stroke-width%3D%22.9%22%20opacity%3D%22.22%22%20d%3D%22M19%2015%2095%2011l78-1m34%2039%2047-4m-230-4%2046%204M254%2011l24%202%22%2F%3E%0A%3C%2Fsvg%3E")}
+#hud{
+  --pn-ink:#212120;--pn-muted:#535351;--pn-jade:#242423;--pn-jade-hi:#151515;
+  --pn-line:#777571;--pn-line-soft:#cccac5;--pn-surface:#fbfaf8;--pn-aqua:#eae8e4;
+  --giay:#fbfaf8;--muc:#202020;--muc-nhat:#555351;--chu-do:#313130;
+  --nen-hud:rgba(251,250,248,.98);--vien-hud:#b9b6af;--vien-muc:#66645f;--vien-trong:#a7a39d;
+}
+#hud .hud-man{background-color:#201e1c52}
+#hud :is(.hud-khung,.tran-pop,.tui-tran,[role=dialog]):not(.qm-open),
+body dialog,.crash-screen .hud-khung,dialog .vkt-heaven-note{
+  --goc:none;--goc-mo:none;--goc-tr:none;--goc-bl:none;--goc-br:none;
+  --pn-cloud-size:clamp(54px,12vw,116px);
+  --pn-cloud-layers:var(--pn-ink-cloud),var(--pn-rice-grain);
+  --pn-paper-fade:linear-gradient(180deg,#fdfcfbf8 10%,#fdfcfbf3 62%,#fdfcfbe1 100%);
+  border-color:#5e5b55!important;border-top-color:#5e5b55!important;border-radius:2px!important;
+  outline:1px solid #99948a!important;outline-offset:-5px;
+  box-shadow:0 5px 22px #1b181c22;
+  color:var(--pn-ink);
+}
+#hud :is(.hud-khung,.tran-pop,.tui-tran,[role=dialog]):not(.qm-open,.co-tranh,[style*="--tranh"]),
+body dialog:not(.co-tranh,[style*="--tranh"]),dialog .vkt-heaven-note{
+  background-color:#fcfbf9!important;
+  background-image:var(--pn-cloud-layers),var(--pn-paper-fade),var(--pn-start-art)!important;
+  background-position:right 10px bottom 9px,left top,center,center bottom!important;
+  background-size:var(--pn-cloud-size) auto,180px 180px,100% 100%,cover!important;
+  background-repeat:no-repeat,repeat,no-repeat,no-repeat!important;
+}
+#hud .hud-khung.co-tranh:not(.qm-open){
+  background-color:#fcfbf9!important;
+  background-image:var(--pn-cloud-layers),linear-gradient(to bottom,#fcfbf963 0%,#fcfbf9bd 38%,#fcfbf9ee 65%,#fcfbf9 100%),var(--tranh,none)!important;
+  background-position:right 10px bottom 9px,left top,center,center top!important;
+  background-size:var(--pn-cloud-size) auto,180px 180px,100% 100%,100% auto!important;
+  background-repeat:no-repeat,repeat,no-repeat,no-repeat!important;
+}
+#hud .hud-khung.co-tranh:not(.qm-open)::after{background-image:none}
+#hud :is(.lang-pick-box,.hud-popup,.hud-encounter,.hud-noi,.tran-pop){
+  --pn-paper-fade:linear-gradient(180deg,#fdfcfbed 0%,#fdfcfbe6 58%,#fdfcfbc9 100%);
+}
+#hud > :is(.lang-pick,.mo-dau.ngay){background-color:#f3f1ed}
+#hud .lang-pick-box .lang-pick-hint{background:#fcfbf9cf}
+/* Buttons use the same brush; item/meridian cells, sliders and switches keep those controls' own graphics. */
+:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone){
+  background-color:transparent!important;background-image:var(--pn-brush)!important;
+  background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+  border-color:transparent!important;border-radius:4px!important;box-shadow:none!important;
+  color:#fcfbf9!important;--muc:#fcfbf9;--chu-do:#fcfbf9;
+  text-shadow:0 1px 1px #0006;
+}
+:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone) :is(.ui-icon,.phim,.ui-item-name){color:inherit}
+:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone):hover:not(:disabled,[aria-disabled=true]){filter:brightness(1.18)}
+:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone):is(.dang-chon,.chon,.dang-mo,[aria-selected=true],[aria-pressed=true]):not(:disabled){
+  outline:1px solid #4c4a43;outline-offset:1px;
+}
+:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone):focus-visible{outline:2px solid #252523!important;outline-offset:2px}
+:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone):disabled,:is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone)[aria-disabled=true]{opacity:.52}
+@media(max-width:540px){
+ #hud :is(.hud-khung,.tran-pop,.tui-tran,[role=dialog]):not(.qm-open),body dialog{outline-offset:-4px}
+ #hud .lang-pick-box{--pn-cloud-size:70px}
+}
+@media(forced-colors:active){
+ :is(#hud#hud,body dialog, .crash-screen) :is(button,[role=button],input[type=button],input[type=submit]):not(.mod-sw,[role=switch],.bnv-o,.km-o,.ui-slot,.qm-node,[class*="slider-tick"],[style*="background"],[draggable=true],.qm-chore-inkstone){background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important;text-shadow:none}
+ #hud :is(.hud-khung,.tran-pop,.tui-tran,[role=dialog]):not(.qm-open),body dialog{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;outline-color:CanvasText!important}
 }
 </style>
 </head>
