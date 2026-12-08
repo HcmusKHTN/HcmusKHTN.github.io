@@ -149,6 +149,15 @@ jobs:
               s = p.read_text()
               assert s.count('id="enter-game" href="/choi/"') == 1 and s.count('<h1 id="title">' + old + '</h1>') == 1
               s = rename_brand(s).replace("https://pham-nhan-tu-tien.github.io/", "https://hcmuskhtn.github.io/")
+              # Change only the approved landing slogans.
+              for before, after in (
+                  ("Vạn kiếp luân hồi, một lòng cầu đạo.", "Một đời phàm. Vạn lối đi."),
+                  ("Một đời phàm nhân.<br>Một đường cầu đạo.", "Đời phàm nơi Núi Mây"),
+                  ("Trời chỉ ban cho phàm nhân trăm năm, nhưng chưa từng hỏi phàm nhân có bằng lòng chết hay không.", "Sinh ở đâu là số. Sống thế nào là lựa chọn."),
+                  ("Kiếp này, đạo hữu chọn đường nào?", "Kiếp này, ngươi sẽ thành ai?"),
+              ):
+                  assert before in s, before
+                  s = s.replace(before, after)
               s = s.replace("</style>", css + "\n</style>", 1)
               s = s.replace('<h1 id="title">' + vi + '</h1>', '<h1 id="title">' + vi + '</h1><div class="zh-title" lang="zh-Hans">' + zh + '</div>',1)
               p.write_text(s)
